@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "elemental_regalia:item/wind_ronin_helmet"
-  }
-}
