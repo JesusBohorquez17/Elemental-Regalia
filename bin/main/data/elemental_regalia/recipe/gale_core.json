@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WBW",
+    "BDB",
+    "WBW"
+  ],
+  "key": {
+    "W": "minecraft:wind_charge",
+    "B": "minecraft:breeze_rod",
+    "D": "minecraft:diamond"
+  },
+  "result": {
+    "id": "elemental_regalia:gale_core",
+    "count": 1
+  }
+}

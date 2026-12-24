@@ -1,0 +1,152 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "slash": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {
+        "arc_root": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0.0,
+                -42.0,
+                0.0
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.10": {
+              "vector": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.24": {
+              "vector": [
+                0.0,
+                30.0,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            },
+            "0.40": {
+              "vector": [
+                0.0,
+                38.0,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            }
+          },
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.5,
+                1.0,
+                0.5
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.10": {
+              "vector": [
+                1.08,
+                1.0,
+                1.08
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.24": {
+              "vector": [
+                1.14,
+                0.88,
+                1.14
+              ],
+              "easing": "easeOutCubic"
+            },
+            "0.40": {
+              "vector": [
+                1.02,
+                0.14,
+                1.06
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        },
+        "arc_streak": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0.0,
+                -18.0,
+                0.0
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.10": {
+              "vector": [
+                0.0,
+                8.0,
+                0.0
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.24": {
+              "vector": [
+                0.0,
+                18.0,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            },
+            "0.40": {
+              "vector": [
+                0.0,
+                24.0,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            }
+          },
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.7,
+                1.0,
+                0.7
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.10": {
+              "vector": [
+                1.06,
+                1.0,
+                1.06
+              ],
+              "easing": "easeOutQuart"
+            },
+            "0.24": {
+              "vector": [
+                1.08,
+                0.85,
+                1.08
+              ],
+              "easing": "easeOutCubic"
+            },
+            "0.40": {
+              "vector": [
+                0.92,
+                0.1,
+                0.98
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        }
+      }
+    }
+  },
+  "geckolib_format_version": 2
+}

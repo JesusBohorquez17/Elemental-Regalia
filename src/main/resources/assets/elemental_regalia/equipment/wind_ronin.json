@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "elemental_regalia:wind_ronin"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "elemental_regalia:wind_ronin"
+      }
+    ]
+  }
+}

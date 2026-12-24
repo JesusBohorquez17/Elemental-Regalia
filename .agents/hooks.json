@@ -1,0 +1,45 @@
+{
+  "check-1214-items": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./hooks/run_hook.py check_1214_items",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "validate-geckolib-assets": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./hooks/run_hook.py validate_geckolib_assets",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "compile-gate": {
+    "enabled": false,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./hooks/run_hook.py compile_gate",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

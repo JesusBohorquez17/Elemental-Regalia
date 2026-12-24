@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  D",
+    " DG",
+    "B# "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "elemental_regalia:gale_core",
+    "#": "minecraft:gold_ingot",
+    "B": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "elemental_regalia:typhoon_whisper",
+    "count": 1
+  }
+}

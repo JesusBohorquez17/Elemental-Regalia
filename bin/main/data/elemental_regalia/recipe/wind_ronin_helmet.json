@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BBB",
+    "BGB",
+    "C#C"
+  ],
+  "key": {
+    "B": "minecraft:bamboo",
+    "G": "elemental_regalia:gale_core",
+    "C": "minecraft:cyan_wool",
+    "#": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "elemental_regalia:wind_ronin_helmet",
+    "count": 1
+  }
+}

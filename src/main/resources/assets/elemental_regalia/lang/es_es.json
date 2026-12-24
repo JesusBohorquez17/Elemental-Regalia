@@ -1,0 +1,44 @@
+{
+  "itemGroup.elemental_regalia.main": "Elemental Regalia",
+
+  "item.elemental_regalia.wind_ronin_helmet": "Sombrero Kasa del Vendaval",
+  "item.elemental_regalia.wind_ronin_chestplate": "Kimono de Combate",
+  "item.elemental_regalia.wind_ronin_leggings": "Hakama del Céfiro",
+  "item.elemental_regalia.wind_ronin_boots": "Sandalias Tabi del Vendaval",
+  "item.elemental_regalia.typhoon_whisper": "Susurro de Tifón",
+  "item.elemental_regalia.gale_core": "Núcleo de Vendaval",
+
+  "entity.elemental_regalia.wind_slash_arc": "Arco de Corte de Viento",
+  "entity.elemental_regalia.cyclone_vortex": "Vórtice de Ciclón",
+
+  "config.elemental_regalia.title": "Configuración de Elemental Regalia",
+  "config.elemental_regalia.category.combat": "Combate y Sets",
+  "config.elemental_regalia.category.visuals": "Efectos Visuales",
+  "config.elemental_regalia.group.iaijutsu": "Estilo Iaijutsu / Battōjutsu",
+  "config.elemental_regalia.group.wind_ronin": "Set Ronin del Vendaval",
+
+  "config.elemental_regalia.combo_window_ticks": "Ventana de combo (ticks)",
+  "config.elemental_regalia.combo_window_ticks.desc": "Tiempo en ticks para encadenar el siguiente golpe antes de reiniciar el combo (20 ticks = 1s).",
+  "config.elemental_regalia.auto_sheath_delay_ticks": "Tiempo para envainado automático (ticks)",
+  "config.elemental_regalia.auto_sheath_delay_ticks.desc": "Ticks fuera de combate tras los cuales la katana se envaina automáticamente en la funda.",
+  "config.elemental_regalia.batto_damage_bonus": "Bono de daño Battō",
+  "config.elemental_regalia.batto_damage_bonus.desc": "Multiplicador adicional de daño al atacar desde estado envainado (0.20 = +20%).",
+  "config.elemental_regalia.cyclone_cooldown_ticks": "Enfriamiento de Tajo de Ciclón (ticks)",
+  "config.elemental_regalia.cyclone_cooldown_ticks.desc": "Tiempo de recarga de la habilidad activa Tajo de Ciclón (120 ticks = 6s).",
+  "config.elemental_regalia.cyclone_dash_distance": "Distancia del dash de Tajo de Ciclón (bloques)",
+  "config.elemental_regalia.cyclone_dash_distance.desc": "Distancia máxima en línea recta del dash de Tajo de Ciclón (7.0 bloques por defecto).",
+  "config.elemental_regalia.cyclone_dash_damage": "Daño del dash de Tajo de Ciclón",
+  "config.elemental_regalia.cyclone_dash_damage.desc": "Daño físico infligido a las entidades atravesadas durante el dash.",
+  "config.elemental_regalia.cyclone_burst_damage": "Daño de estallido por carga de Ráfaga",
+  "config.elemental_regalia.cyclone_burst_damage.desc": "Daño elemental adicional por cada carga de Ráfaga consumida en el estallido retardado.",
+  "config.elemental_regalia.aerial_execution_bonus": "Bono de Ejecución Aérea",
+  "config.elemental_regalia.aerial_execution_bonus.desc": "Porcentaje de daño extra contra enemigos en el aire (0.35 = +35%).",
+  "config.elemental_regalia.ukenagashi_chance": "Probabilidad de desvío Ukenagashi por carga",
+  "config.elemental_regalia.ukenagashi_chance.desc": "Probabilidad de esquiva/desvío por carga de Ráfaga (0.05 = 5% por carga, máx. 25%).",
+  "config.elemental_regalia.show_ronin_hud": "Mostrar HUD de Combate Ronin",
+  "config.elemental_regalia.show_ronin_hud.desc": "Muestra las cargas de Ráfaga, el estado Battō y los pasos del combo Iaijutsu en pantalla.",
+  "config.elemental_regalia.particle_density": "Densidad de partículas VFX",
+  "config.elemental_regalia.particle_density.desc": "Multiplicador de densidad para partículas de viento y cortes.",
+
+  "hud.elemental_regalia.batto": "Battō"
+}

@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.elementalregalia.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "client.HumanoidArmorLayerMixin",
+    "client.HumanoidMobRendererMixin",
+    "client.HumanoidModelMixin",
+    "client.HumanoidRenderStateMixin",
+    "client.ItemInHandLayerMixin",
+    "client.ItemInHandRendererMixin",
+    "client.MinecraftMixin",
+    "client.PlayerModelMixin",
+    "client.PlayerRendererMixin",
+    "client.PlayerRenderStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+
