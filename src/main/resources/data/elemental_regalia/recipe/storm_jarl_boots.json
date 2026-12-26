@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W W",
+    "LSL",
+    "I I"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "L": "minecraft:leather",
+    "I": "minecraft:iron_ingot",
+    "S": "elemental_regalia:storm_core"
+  },
+  "result": {
+    "id": "elemental_regalia:storm_jarl_boots",
+    "count": 1
+  }
+}

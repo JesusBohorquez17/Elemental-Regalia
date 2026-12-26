@@ -60,6 +60,19 @@ public class ModConfig {
     @SerialEntry
     public float ukenagashiChancePerCharge = 0.05f;
 
+    // --- Storm Jarl Set & Thunderfang Greataxe ---
+    @SerialEntry
+    public int lightningJudgementCooldownTicks = 160;
+
+    @SerialEntry
+    public float lightningJudgementBaseDamage = 4.0f;
+
+    @SerialEntry
+    public float lightningJudgementBoltDamage = 6.0f;
+
+    @SerialEntry
+    public float electrifiedExecuteBonus = 0.30f;
+
     // --- Visuals / VFX ---
     @SerialEntry
     public boolean showRoninHud = true;
@@ -141,6 +154,27 @@ public class ModConfig {
                                         .description(OptionDescription.of(Component.translatable("config.elemental_regalia.ukenagashi_chance.desc")))
                                         .binding(defaults.ukenagashiChancePerCharge, () -> config.ukenagashiChancePerCharge, v -> config.ukenagashiChancePerCharge = v)
                                         .controller(opt -> FloatSliderControllerBuilder.create(opt).range(0.0f, 0.15f).step(0.01f))
+                                        .build())
+                                .build())
+                        .group(OptionGroup.createBuilder()
+                                .name(Component.translatable("config.elemental_regalia.group.storm_jarl"))
+                                .option(Option.<Integer>createBuilder()
+                                        .name(Component.translatable("config.elemental_regalia.judgement_cooldown_ticks"))
+                                        .description(OptionDescription.of(Component.translatable("config.elemental_regalia.judgement_cooldown_ticks.desc")))
+                                        .binding(defaults.lightningJudgementCooldownTicks, () -> config.lightningJudgementCooldownTicks, v -> config.lightningJudgementCooldownTicks = v)
+                                        .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(60, 400).step(10))
+                                        .build())
+                                .option(Option.<Float>createBuilder()
+                                        .name(Component.translatable("config.elemental_regalia.judgement_bolt_damage"))
+                                        .description(OptionDescription.of(Component.translatable("config.elemental_regalia.judgement_bolt_damage.desc")))
+                                        .binding(defaults.lightningJudgementBoltDamage, () -> config.lightningJudgementBoltDamage, v -> config.lightningJudgementBoltDamage = v)
+                                        .controller(opt -> FloatSliderControllerBuilder.create(opt).range(2.0f, 16.0f).step(0.5f))
+                                        .build())
+                                .option(Option.<Float>createBuilder()
+                                        .name(Component.translatable("config.elemental_regalia.electrified_execute_bonus"))
+                                        .description(OptionDescription.of(Component.translatable("config.elemental_regalia.electrified_execute_bonus.desc")))
+                                        .binding(defaults.electrifiedExecuteBonus, () -> config.electrifiedExecuteBonus, v -> config.electrifiedExecuteBonus = v)
+                                        .controller(opt -> FloatSliderControllerBuilder.create(opt).range(0.0f, 1.0f).step(0.05f))
                                         .build())
                                 .build())
                         .build())

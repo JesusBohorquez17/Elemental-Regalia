@@ -47,11 +47,31 @@ public abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
             at = @At("TAIL")
     )
     private void elementalRegalia$applyIaijutsuPosture(T state, CallbackInfo ci) {
-        if (!(state instanceof PlayerCombatRenderStateAccess combat) || !combat.er_isHoldingKatana()) {
+        if (!(state instanceof PlayerCombatRenderStateAccess combat)) {
             return;
         }
         // Do not interfere with elytra flight or swimming/crawling
         if (state.isFallFlying || state.isVisuallySwimming || state.swimAmount > 0.05f) {
+            return;
+        }
+
+        if (combat.er_isHoldingGreataxe()) {
+            float axeAttackProgress = combat.er_getAttackProgress();
+            if (axeAttackProgress >= 0.0f) {
+                elementalRegalia$applyProceduralGreataxeAttack(
+                        state,
+                        combat.er_getAttackStep(),
+                        axeAttackProgress
+                );
+                return;
+            }
+            if (!state.isUsingItem && state.attackTime <= 0.0f) {
+                elementalRegalia$applyGreataxeTwoHandedPose(state);
+            }
+            return;
+        }
+
+        if (!combat.er_isHoldingKatana()) {
             return;
         }
 
@@ -78,6 +98,333 @@ public abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
         }
 
         elementalRegalia$applyChudanGuardPose(state);
+    }
+
+    /**
+     * Heavy two-handed Viking greataxe grip when offhand is empty.
+     */
+    @Unique
+    private void elementalRegalia$applyGreataxeTwoHandedPose(T state) {
+        boolean rightMain = state.mainArm == HumanoidArm.RIGHT;
+        boolean offhandEmpty = rightMain ? state.leftHandItem.isEmpty() : state.rightHandItem.isEmpty();
+        if (!offhandEmpty) {
+            return;
+        }
+
+        ModelPart primaryArm = rightMain ? this.rightArm : this.leftArm;
+        ModelPart supportArm = rightMain ? this.leftArm : this.rightArm;
+        float sideSign = rightMain ? 1.0f : -1.0f;
+
+        float pitchFollow = Mth.clamp(this.head.xRot * 0.28f, -0.28f, 0.28f);
+        float crouchOffset = state.isCrouching ? -0.10f : 0.0f;
+        float blend = 0.82f;
+
+        primaryArm.xRot = Mth.lerp(blend, primaryArm.xRot, -0.78f + pitchFollow + crouchOffset);
+        primaryArm.yRot = Mth.lerp(blend, primaryArm.yRot, -0.22f * sideSign);
+        primaryArm.zRot = Mth.lerp(blend, primaryArm.zRot, 0.06f * sideSign);
+
+        supportArm.xRot = Mth.lerp(blend, supportArm.xRot, -0.84f + pitchFollow + crouchOffset);
+        supportArm.yRot = Mth.lerp(blend, supportArm.yRot, 0.58f * sideSign);
+        supportArm.zRot = Mth.lerp(blend, supportArm.zRot, -0.10f * sideSign);
+    }
+
+    /**
+     * Procedural two-handed third-person Berserker del Norte combo & Lightning Judgement trajectories
+     * for {@code thunderfang_axe}, synchronizing torso twist ({@code body.yRot}), forward cleave lean
+     * ({@code body.xRot}), and both arms gripping the haft across all 3 combo steps + ability slam.
+     */
+    @Unique
+    private void elementalRegalia$applyProceduralGreataxeAttack(T state, int stepIndex, float t) {
+        boolean rightMain = state.mainArm == HumanoidArm.RIGHT;
+        ModelPart primaryArm = rightMain ? this.rightArm : this.leftArm;
+        ModelPart supportArm = rightMain ? this.leftArm : this.rightArm;
+        float sideSign = rightMain ? 1.0f : -1.0f;
+        boolean offhandEmpty = rightMain ? state.leftHandItem.isEmpty() : state.rightHandItem.isEmpty();
+
+        float pitchFollow = Mth.clamp(this.head.xRot * 0.30f, -0.30f, 0.30f);
+        float crouchOffset = state.isCrouching ? -0.10f : 0.0f;
+        float baseBodyX = state.isCrouching ? 0.5f : 0.0f;
+
+        // Heavy two-handed Viking idle guard reference
+        float guardPrimX = -0.78f + pitchFollow + crouchOffset;
+        float guardPrimY = -0.22f * sideSign;
+        float guardPrimZ = 0.06f * sideSign;
+
+        float guardSuppX = -0.84f + pitchFollow + crouchOffset;
+        float guardSuppY = 0.58f * sideSign;
+        float guardSuppZ = -0.10f * sideSign;
+
+        float primX;
+        float primY;
+        float primZ;
+        float suppX;
+        float suppY;
+        float suppZ;
+        float bodyY;
+        float bodyX = baseBodyX;
+
+        switch (stepIndex) {
+            case ClientCombatAnimState.AXE_STEP_SWEEP -> {
+                // Step 1 — Barrido del Fiordo: torso winds right -> wide two-handed sweep right-to-left
+                float windPrimX = -1.46f + pitchFollow + crouchOffset;
+                float windPrimY = 1.18f * sideSign;
+                float windPrimZ = 0.52f * sideSign;
+                float windSuppX = -1.38f + pitchFollow + crouchOffset;
+                float windSuppY = 1.36f * sideSign;
+                float windSuppZ = -0.18f * sideSign;
+                float windBodyY = 0.48f * sideSign;
+
+                float endPrimX = -1.42f + pitchFollow + crouchOffset;
+                float endPrimY = -1.28f * sideSign;
+                float endPrimZ = -0.44f * sideSign;
+                float endSuppX = -1.32f + pitchFollow + crouchOffset;
+                float endSuppY = -0.56f * sideSign;
+                float endSuppZ = 0.34f * sideSign;
+                float endBodyY = -0.54f * sideSign;
+                float endBodyX = baseBodyX + 0.10f;
+
+                if (t < 0.22f) {
+                    float u = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.0f, 0.22f));
+                    primX = Mth.lerp(u, guardPrimX, windPrimX);
+                    primY = Mth.lerp(u, guardPrimY, windPrimY);
+                    primZ = Mth.lerp(u, guardPrimZ, windPrimZ);
+                    suppX = Mth.lerp(u, guardSuppX, windSuppX);
+                    suppY = Mth.lerp(u, guardSuppY, windSuppY);
+                    suppZ = Mth.lerp(u, guardSuppZ, windSuppZ);
+                    bodyY = Mth.lerp(u, 0.0f, windBodyY);
+                } else if (t < 0.66f) {
+                    float s = ClientCombatAnimState.heavyImpactCurve(ClientCombatAnimState.subRange(t, 0.22f, 0.66f));
+                    primX = Mth.lerp(s, windPrimX, endPrimX);
+                    primY = Mth.lerp(s, windPrimY, endPrimY);
+                    primZ = Mth.lerp(s, windPrimZ, endPrimZ);
+                    suppX = Mth.lerp(s, windSuppX, endSuppX);
+                    suppY = Mth.lerp(s, windSuppY, endSuppY);
+                    suppZ = Mth.lerp(s, windSuppZ, endSuppZ);
+                    bodyY = Mth.lerp(s, windBodyY, endBodyY);
+                    bodyX = Mth.lerp(s, baseBodyX, endBodyX);
+                } else if (t < 0.78f) {
+                    primX = endPrimX;
+                    primY = endPrimY;
+                    primZ = endPrimZ;
+                    suppX = endSuppX;
+                    suppY = endSuppY;
+                    suppZ = endSuppZ;
+                    bodyY = endBodyY;
+                    bodyX = endBodyX;
+                } else {
+                    float r = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.78f, 1.0f));
+                    primX = Mth.lerp(r, endPrimX, guardPrimX);
+                    primY = Mth.lerp(r, endPrimY, guardPrimY);
+                    primZ = Mth.lerp(r, endPrimZ, guardPrimZ);
+                    suppX = Mth.lerp(r, endSuppX, guardSuppX);
+                    suppY = Mth.lerp(r, endSuppY, guardSuppY);
+                    suppZ = Mth.lerp(r, endSuppZ, guardSuppZ);
+                    bodyY = Mth.lerp(r, endBodyY, 0.0f);
+                    bodyX = Mth.lerp(r, endBodyX, baseBodyX);
+                }
+            }
+            case ClientCombatAnimState.AXE_STEP_HOOK -> {
+                // Step 2 — Gancho de Colmillo: low-left crouch wind-up -> ascending diagonal sweep to high-right
+                float lowPrimX = -0.26f + pitchFollow + crouchOffset;
+                float lowPrimY = -1.18f * sideSign;
+                float lowPrimZ = -0.38f * sideSign;
+                float lowSuppX = -0.22f + pitchFollow + crouchOffset;
+                float lowSuppY = -0.30f * sideSign;
+                float lowSuppZ = 0.26f * sideSign;
+                float lowBodyY = -0.46f * sideSign;
+                float lowBodyX = baseBodyX + 0.14f;
+
+                float highPrimX = -2.46f + pitchFollow + crouchOffset;
+                float highPrimY = 0.96f * sideSign;
+                float highPrimZ = 0.58f * sideSign;
+                float highSuppX = -2.32f + pitchFollow + crouchOffset;
+                float highSuppY = 1.32f * sideSign;
+                float highSuppZ = -0.20f * sideSign;
+                float highBodyY = 0.50f * sideSign;
+                float highBodyX = baseBodyX - 0.08f;
+
+                if (t < 0.22f) {
+                    float u = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.0f, 0.22f));
+                    primX = Mth.lerp(u, guardPrimX, lowPrimX);
+                    primY = Mth.lerp(u, guardPrimY, lowPrimY);
+                    primZ = Mth.lerp(u, guardPrimZ, lowPrimZ);
+                    suppX = Mth.lerp(u, guardSuppX, lowSuppX);
+                    suppY = Mth.lerp(u, guardSuppY, lowSuppY);
+                    suppZ = Mth.lerp(u, guardSuppZ, lowSuppZ);
+                    bodyY = Mth.lerp(u, 0.0f, lowBodyY);
+                    bodyX = Mth.lerp(u, baseBodyX, lowBodyX);
+                } else if (t < 0.68f) {
+                    float s = ClientCombatAnimState.heavyImpactCurve(ClientCombatAnimState.subRange(t, 0.22f, 0.68f));
+                    primX = Mth.lerp(s, lowPrimX, highPrimX);
+                    primY = Mth.lerp(s, lowPrimY, highPrimY);
+                    primZ = Mth.lerp(s, lowPrimZ, highPrimZ);
+                    suppX = Mth.lerp(s, lowSuppX, highSuppX);
+                    suppY = Mth.lerp(s, lowSuppY, highSuppY);
+                    suppZ = Mth.lerp(s, lowSuppZ, highSuppZ);
+                    bodyY = Mth.lerp(s, lowBodyY, highBodyY);
+                    bodyX = Mth.lerp(s, lowBodyX, highBodyX);
+                } else if (t < 0.78f) {
+                    primX = highPrimX;
+                    primY = highPrimY;
+                    primZ = highPrimZ;
+                    suppX = highSuppX;
+                    suppY = highSuppY;
+                    suppZ = highSuppZ;
+                    bodyY = highBodyY;
+                    bodyX = highBodyX;
+                } else {
+                    float r = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.78f, 1.0f));
+                    primX = Mth.lerp(r, highPrimX, guardPrimX);
+                    primY = Mth.lerp(r, highPrimY, guardPrimY);
+                    primZ = Mth.lerp(r, highPrimZ, guardPrimZ);
+                    suppX = Mth.lerp(r, highSuppX, guardSuppX);
+                    suppY = Mth.lerp(r, highSuppY, guardSuppY);
+                    suppZ = Mth.lerp(r, highSuppZ, guardSuppZ);
+                    bodyY = Mth.lerp(r, highBodyY, 0.0f);
+                    bodyX = Mth.lerp(r, highBodyX, baseBodyX);
+                }
+            }
+            case ClientCombatAnimState.AXE_STEP_JUDGEMENT_RAISE -> {
+                // Juicio del Relámpago (Leap raise): both arms hoist the greataxe high overhead
+                float u = ClientCombatAnimState.easeOutCubic(t);
+                primX = Mth.lerp(u, guardPrimX, -3.02f + pitchFollow * 0.25f + crouchOffset);
+                primY = Mth.lerp(u, guardPrimY, -0.14f * sideSign);
+                primZ = Mth.lerp(u, guardPrimZ, -0.04f * sideSign);
+                suppX = Mth.lerp(u, guardSuppX, -2.96f + pitchFollow * 0.25f + crouchOffset);
+                suppY = Mth.lerp(u, guardSuppY, 0.22f * sideSign);
+                suppZ = Mth.lerp(u, guardSuppZ, 0.04f * sideSign);
+                bodyY = Mth.lerp(u, 0.0f, 0.10f * sideSign);
+                bodyX = Mth.lerp(u, baseBodyX, baseBodyX - 0.18f);
+            }
+            case ClientCombatAnimState.AXE_STEP_JUDGEMENT_SLAM -> {
+                // Juicio del Relámpago (Ground smash): overhead crash with deep forward torso lean
+                float highPrimX = -3.02f + pitchFollow * 0.25f + crouchOffset;
+                float highPrimY = -0.14f * sideSign;
+                float highPrimZ = -0.04f * sideSign;
+                float highSuppX = -2.96f + pitchFollow * 0.25f + crouchOffset;
+                float highSuppY = 0.22f * sideSign;
+                float highSuppZ = 0.04f * sideSign;
+                float highBodyY = 0.10f * sideSign;
+                float highBodyX = baseBodyX - 0.18f;
+
+                float slamPrimX = -0.14f + pitchFollow + crouchOffset;
+                float slamPrimY = -0.22f * sideSign;
+                float slamPrimZ = -0.04f * sideSign;
+                float slamSuppX = -0.10f + pitchFollow + crouchOffset;
+                float slamSuppY = 0.34f * sideSign;
+                float slamSuppZ = 0.04f * sideSign;
+                float slamBodyY = -0.14f * sideSign;
+                float slamBodyX = baseBodyX + 0.48f;
+
+                if (t < 0.34f) {
+                    float s = ClientCombatAnimState.heavyImpactCurve(ClientCombatAnimState.subRange(t, 0.0f, 0.34f));
+                    primX = Mth.lerp(s, highPrimX, slamPrimX);
+                    primY = Mth.lerp(s, highPrimY, slamPrimY);
+                    primZ = Mth.lerp(s, highPrimZ, slamPrimZ);
+                    suppX = Mth.lerp(s, highSuppX, slamSuppX);
+                    suppY = Mth.lerp(s, highSuppY, slamSuppY);
+                    suppZ = Mth.lerp(s, highSuppZ, slamSuppZ);
+                    bodyY = Mth.lerp(s, highBodyY, slamBodyY);
+                    bodyX = Mth.lerp(s, highBodyX, slamBodyX);
+                } else if (t < 0.62f) {
+                    primX = slamPrimX;
+                    primY = slamPrimY;
+                    primZ = slamPrimZ;
+                    suppX = slamSuppX;
+                    suppY = slamSuppY;
+                    suppZ = slamSuppZ;
+                    bodyY = slamBodyY;
+                    bodyX = slamBodyX;
+                } else {
+                    float r = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.62f, 1.0f));
+                    primX = Mth.lerp(r, slamPrimX, guardPrimX);
+                    primY = Mth.lerp(r, slamPrimY, guardPrimY);
+                    primZ = Mth.lerp(r, slamPrimZ, guardPrimZ);
+                    suppX = Mth.lerp(r, slamSuppX, guardSuppX);
+                    suppY = Mth.lerp(r, slamSuppY, guardSuppY);
+                    suppZ = Mth.lerp(r, slamSuppZ, guardSuppZ);
+                    bodyY = Mth.lerp(r, slamBodyY, 0.0f);
+                    bodyX = Mth.lerp(r, slamBodyX, baseBodyX);
+                }
+            }
+            default -> {
+                // Step 3 — Hachazo del Jarl (and combined Judgement fallback):
+                // Both arms raise the greataxe overhead -> brutal vertical cleave with forward torso lean (body.xRot)
+                boolean isJudgement = (stepIndex == ClientCombatAnimState.AXE_STEP_JUDGEMENT_FULL);
+                float highPrimX = (isJudgement ? -3.02f : -2.92f) + pitchFollow * 0.30f + crouchOffset;
+                float highPrimY = -0.16f * sideSign;
+                float highPrimZ = -0.06f * sideSign;
+                float highSuppX = (isJudgement ? -2.96f : -2.86f) + pitchFollow * 0.30f + crouchOffset;
+                float highSuppY = 0.26f * sideSign;
+                float highSuppZ = 0.06f * sideSign;
+                float highBodyY = 0.16f * sideSign;
+                float highBodyX = baseBodyX - (isJudgement ? 0.18f : 0.14f);
+
+                float cleavePrimX = -0.16f + pitchFollow + crouchOffset;
+                float cleavePrimY = -0.24f * sideSign;
+                float cleavePrimZ = -0.04f * sideSign;
+                float cleaveSuppX = -0.12f + pitchFollow + crouchOffset;
+                float cleaveSuppY = 0.34f * sideSign;
+                float cleaveSuppZ = 0.04f * sideSign;
+                float cleaveBodyY = -0.18f * sideSign;
+                float cleaveBodyX = baseBodyX + (isJudgement ? 0.48f : 0.42f);
+
+                if (t < 0.28f) {
+                    float u = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.0f, 0.28f));
+                    primX = Mth.lerp(u, guardPrimX, highPrimX);
+                    primY = Mth.lerp(u, guardPrimY, highPrimY);
+                    primZ = Mth.lerp(u, guardPrimZ, highPrimZ);
+                    suppX = Mth.lerp(u, guardSuppX, highSuppX);
+                    suppY = Mth.lerp(u, guardSuppY, highSuppY);
+                    suppZ = Mth.lerp(u, guardSuppZ, highSuppZ);
+                    bodyY = Mth.lerp(u, 0.0f, highBodyY);
+                    bodyX = Mth.lerp(u, baseBodyX, highBodyX);
+                } else if (t < 0.58f) {
+                    float s = ClientCombatAnimState.heavyImpactCurve(ClientCombatAnimState.subRange(t, 0.28f, 0.58f));
+                    primX = Mth.lerp(s, highPrimX, cleavePrimX);
+                    primY = Mth.lerp(s, highPrimY, cleavePrimY);
+                    primZ = Mth.lerp(s, highPrimZ, cleavePrimZ);
+                    suppX = Mth.lerp(s, highSuppX, cleaveSuppX);
+                    suppY = Mth.lerp(s, highSuppY, cleaveSuppY);
+                    suppZ = Mth.lerp(s, highSuppZ, cleaveSuppZ);
+                    bodyY = Mth.lerp(s, highBodyY, cleaveBodyY);
+                    bodyX = Mth.lerp(s, highBodyX, cleaveBodyX);
+                } else if (t < 0.76f) {
+                    primX = cleavePrimX;
+                    primY = cleavePrimY;
+                    primZ = cleavePrimZ;
+                    suppX = cleaveSuppX;
+                    suppY = cleaveSuppY;
+                    suppZ = cleaveSuppZ;
+                    bodyY = cleaveBodyY;
+                    bodyX = cleaveBodyX;
+                } else {
+                    float r = ClientCombatAnimState.smoothStep(ClientCombatAnimState.subRange(t, 0.76f, 1.0f));
+                    primX = Mth.lerp(r, cleavePrimX, guardPrimX);
+                    primY = Mth.lerp(r, cleavePrimY, guardPrimY);
+                    primZ = Mth.lerp(r, cleavePrimZ, guardPrimZ);
+                    suppX = Mth.lerp(r, cleaveSuppX, guardSuppX);
+                    suppY = Mth.lerp(r, cleaveSuppY, guardSuppY);
+                    suppZ = Mth.lerp(r, cleaveSuppZ, guardSuppZ);
+                    bodyY = Mth.lerp(r, cleaveBodyY, 0.0f);
+                    bodyX = Mth.lerp(r, cleaveBodyX, baseBodyX);
+                }
+            }
+        }
+
+        this.body.yRot = bodyY;
+        this.body.xRot = bodyX;
+        elementalRegalia$syncShoulderPivotsWithBody(state);
+
+        primaryArm.xRot = primX;
+        primaryArm.yRot = primY;
+        primaryArm.zRot = primZ;
+
+        if (offhandEmpty) {
+            supportArm.xRot = suppX;
+            supportArm.yRot = suppY;
+            supportArm.zRot = suppZ;
+        }
     }
 
     /**

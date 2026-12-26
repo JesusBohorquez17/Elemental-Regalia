@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elemental_regalia:item/storm_jarl_helmet"
+  }
+}

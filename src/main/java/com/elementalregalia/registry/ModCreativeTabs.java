@@ -30,6 +30,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WIND_RONIN_BOOTS);
                         output.accept(ModItems.TYPHOON_WHISPER);
                         output.accept(ModItems.GALE_CORE);
+                        output.accept(ModItems.STORM_JARL_HELMET);
+                        output.accept(ModItems.STORM_JARL_CHESTPLATE);
+                        output.accept(ModItems.STORM_JARL_LEGGINGS);
+                        output.accept(ModItems.STORM_JARL_BOOTS);
+                        output.accept(ModItems.THUNDERFANG_AXE);
+                        output.accept(ModItems.STORM_CORE);
                     })
                     .build()
     );

@@ -5,6 +5,8 @@ import com.elementalregalia.core.combat.IaijutsuCombatStyle;
 import com.elementalregalia.core.combat.SpawnWindSlashVfxPayload;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModItems;
+import com.elementalregalia.set.thunder.BerserkerCombatStyle;
+import com.elementalregalia.set.thunder.StormJarlPlayerData;
 import com.elementalregalia.set.wind.RoninPlayerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,19 +23,45 @@ import java.util.UUID;
 /**
  * Client-only procedural attack animation tracker keyed by player {@link UUID}.
  * Synchronizes both instant local attacks and server-broadcast {@link SpawnWindSlashVfxPayload}
- * events without modifying any server-side damage or hitbox logic.
+ * events for Typhoon Whisper, as well as Berserker del Norte combo & Lightning Judgement poses
+ * for Thunderfang Greataxe, without modifying any server-side damage or hitbox logic.
  */
 public final class ClientCombatAnimState {
     public static final int BATTO_DURATION_TICKS = 6;
     public static final int STANDARD_STEP_DURATION_TICKS = 7;
     public static final int FINISHER_STEP_DURATION_TICKS = 10;
 
+    // Berserker del Norte (thunderfang_axe) step & ability IDs
+    public static final int AXE_STEP_SWEEP = 0;           // Barrido del Fiordo
+    public static final int AXE_STEP_HOOK = 1;            // Gancho de Colmillo
+    public static final int AXE_STEP_FINISHER = 2;        // Hachazo del Jarl
+    public static final int AXE_STEP_JUDGEMENT_RAISE = 3; // Juicio del Relámpago (alzado)
+    public static final int AXE_STEP_JUDGEMENT_SLAM = 4;  // Juicio del Relámpago (impacto)
+    public static final int AXE_STEP_JUDGEMENT_FULL = 5;  // Juicio del Relámpago (combinado)
+
+    public static final int AXE_SWEEP_DURATION_TICKS = 10;
+    public static final int AXE_HOOK_DURATION_TICKS = 10;
+    public static final int AXE_FINISHER_DURATION_TICKS = 13;
+    public static final int AXE_JUDGEMENT_RAISE_TICKS = 5;
+    public static final int AXE_JUDGEMENT_SLAM_TICKS = 10;
+    public static final int AXE_JUDGEMENT_FULL_TICKS = 12;
+
     private static final Map<UUID, PlayerAnimEntry> ACTIVE_ANIMS = new HashMap<>();
+    private static final Map<UUID, AxeAnimEntry> ACTIVE_AXE_ANIMS = new HashMap<>();
+    private static final Map<UUID, Integer> AXE_SUPPRESS_VANILLA_TICKS = new HashMap<>();
+    private static final Map<UUID, Integer> PREV_SLAM_PENDING = new HashMap<>();
+    private static final Map<UUID, Integer> PREV_JUDGEMENT_COOLDOWN = new HashMap<>();
+    private static final Map<UUID, Boolean> PREV_REMOTE_AXE_SWINGING = new HashMap<>();
 
     // Local prediction bookkeeping to keep rapid combo clicks aligned before S2C sync arrives
     private static long lastLocalAttackGameTime = -100L;
     private static int localPredictedNextStep = 0;
     private static boolean localAwaitingServerSync = false;
+
+    private static long lastLocalAxeAttackGameTime = -100L;
+    private static int localPredictedNextAxeStep = 0;
+    private static int lastObservedLocalAxeComboIndex = 0;
+    private static boolean localAxeAwaitingSync = false;
 
     private ClientCombatAnimState() {
     }
@@ -63,6 +91,22 @@ public final class ClientCombatAnimState {
         }
     }
 
+    private static final class AxeAnimEntry {
+        int activeStep;
+        int animTicksElapsed;
+        int animDurationTicks;
+        boolean startedThisTick;
+        boolean holdAtEnd;
+
+        AxeAnimEntry(int activeStep, int animDurationTicks, boolean holdAtEnd) {
+            this.activeStep = Mth.clamp(activeStep, AXE_STEP_SWEEP, AXE_STEP_JUDGEMENT_FULL);
+            this.animTicksElapsed = 0;
+            this.animDurationTicks = Math.max(1, animDurationTicks);
+            this.startedThisTick = true;
+            this.holdAtEnd = holdAtEnd;
+        }
+    }
+
     public static int resolveDurationTicks(int step, boolean isBatto) {
         if (isBatto) {
             return BATTO_DURATION_TICKS;
@@ -70,9 +114,21 @@ public final class ClientCombatAnimState {
         return step == 3 ? FINISHER_STEP_DURATION_TICKS : STANDARD_STEP_DURATION_TICKS;
     }
 
+    public static int resolveAxeDurationTicks(int step) {
+        return switch (step) {
+            case AXE_STEP_HOOK -> AXE_HOOK_DURATION_TICKS;
+            case AXE_STEP_FINISHER -> AXE_FINISHER_DURATION_TICKS;
+            case AXE_STEP_JUDGEMENT_RAISE -> AXE_JUDGEMENT_RAISE_TICKS;
+            case AXE_STEP_JUDGEMENT_SLAM -> AXE_JUDGEMENT_SLAM_TICKS;
+            case AXE_STEP_JUDGEMENT_FULL -> AXE_JUDGEMENT_FULL_TICKS;
+            default -> AXE_SWEEP_DURATION_TICKS;
+        };
+    }
+
     /**
      * Triggered immediately when the local client initiates a left-click attack (entity or air swing)
-     * while holding Typhoon Whisper so 1st- and 3rd-person animations start with zero latency.
+     * while holding Typhoon Whisper or Thunderfang Greataxe so 1st- and 3rd-person animations start
+     * with zero latency.
      */
     public static void onLocalAttackInitiated(@Nullable LocalPlayer localPlayer) {
         if (localPlayer == null || !localPlayer.isAlive() || localPlayer.isSpectator() || localPlayer.level() == null) {
@@ -80,6 +136,11 @@ public final class ClientCombatAnimState {
         }
 
         ItemStack mainHand = localPlayer.getMainHandItem();
+        if (mainHand.is(ModItems.THUNDERFANG_AXE)) {
+            onLocalGreataxeAttackInitiated(localPlayer);
+            return;
+        }
+
         if (!mainHand.is(ModItems.TYPHOON_WHISPER) && !(mainHand.getItem() instanceof CombatStyleProvider)) {
             return;
         }
@@ -118,6 +179,39 @@ public final class ClientCombatAnimState {
 
         int duration = resolveDurationTicks(step, isBatto);
         ACTIVE_ANIMS.put(localPlayer.getUUID(), new PlayerAnimEntry(step, isBatto, duration, true));
+    }
+
+    private static void onLocalGreataxeAttackInitiated(LocalPlayer localPlayer) {
+        StormJarlPlayerData stormData = ModAttachments.getStormData(localPlayer);
+        if (stormData.getSlamPendingTicks() > 0) {
+            return;
+        }
+
+        long gameTime = localPlayer.level().getGameTime();
+        if (gameTime == lastLocalAxeAttackGameTime) {
+            return;
+        }
+
+        boolean comboExpired = lastLocalAxeAttackGameTime < 0L
+                || (gameTime - lastLocalAxeAttackGameTime) > BerserkerCombatStyle.COMBO_RESET_TICKS;
+
+        int step;
+        if (comboExpired) {
+            step = 0;
+        } else if (localAxeAwaitingSync && (gameTime - lastLocalAxeAttackGameTime) <= 4L) {
+            step = localPredictedNextAxeStep;
+        } else {
+            step = stormData.getComboIndex();
+        }
+        step = Mth.clamp(step, AXE_STEP_SWEEP, AXE_STEP_FINISHER);
+
+        lastLocalAxeAttackGameTime = gameTime;
+        lastObservedLocalAxeComboIndex = stormData.getComboIndex();
+        localPredictedNextAxeStep = (step + 1) % 3;
+        localAxeAwaitingSync = true;
+
+        int duration = resolveAxeDurationTicks(step);
+        ACTIVE_AXE_ANIMS.put(localPlayer.getUUID(), new AxeAnimEntry(step, duration, false));
     }
 
     /**
@@ -173,28 +267,117 @@ public final class ClientCombatAnimState {
     }
 
     /**
-     * Advances {@code animTicksElapsed} once per client tick on {@code END_CLIENT_TICK}.
+     * Advances {@code animTicksElapsed} once per client tick on {@code END_CLIENT_TICK}
+     * for both katana (Iaijutsu) and greataxe (Berserker + Lightning Judgement) animations.
      */
     public static void tick(Minecraft client) {
         if (client.level == null || client.player == null) {
             clear();
             return;
         }
-        if (client.isPaused() || ACTIVE_ANIMS.isEmpty()) {
+        if (client.isPaused()) {
             return;
         }
 
-        Iterator<Map.Entry<UUID, PlayerAnimEntry>> it = ACTIVE_ANIMS.entrySet().iterator();
-        while (it.hasNext()) {
-            PlayerAnimEntry entry = it.next().getValue();
-            if (entry.startedThisTick) {
-                entry.startedThisTick = false;
-                continue;
+        if (!ACTIVE_ANIMS.isEmpty()) {
+            Iterator<Map.Entry<UUID, PlayerAnimEntry>> it = ACTIVE_ANIMS.entrySet().iterator();
+            while (it.hasNext()) {
+                PlayerAnimEntry entry = it.next().getValue();
+                if (entry.startedThisTick) {
+                    entry.startedThisTick = false;
+                    continue;
+                }
+                entry.animTicksElapsed++;
+                if (entry.animTicksElapsed >= entry.animDurationTicks) {
+                    it.remove();
+                }
             }
-            entry.animTicksElapsed++;
-            if (entry.animTicksElapsed >= entry.animDurationTicks) {
-                it.remove();
+        }
+
+        if (!ACTIVE_AXE_ANIMS.isEmpty()) {
+            Iterator<Map.Entry<UUID, AxeAnimEntry>> it = ACTIVE_AXE_ANIMS.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<UUID, AxeAnimEntry> mapEntry = it.next();
+                AxeAnimEntry entry = mapEntry.getValue();
+                if (entry.startedThisTick) {
+                    entry.startedThisTick = false;
+                    continue;
+                }
+                if (entry.holdAtEnd) {
+                    if (entry.animTicksElapsed < entry.animDurationTicks) {
+                        entry.animTicksElapsed++;
+                    }
+                    continue;
+                }
+                entry.animTicksElapsed++;
+                if (entry.animTicksElapsed >= entry.animDurationTicks) {
+                    AXE_SUPPRESS_VANILLA_TICKS.put(mapEntry.getKey(), 3);
+                    it.remove();
+                }
             }
+        }
+
+        if (!AXE_SUPPRESS_VANILLA_TICKS.isEmpty()) {
+            Iterator<Map.Entry<UUID, Integer>> it = AXE_SUPPRESS_VANILLA_TICKS.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<UUID, Integer> e = it.next();
+                int remaining = e.getValue() - 1;
+                if (remaining <= 0) {
+                    it.remove();
+                } else {
+                    e.setValue(remaining);
+                }
+            }
+        }
+
+        // Reconcile local greataxe combo prediction whenever server sync updates StormJarlPlayerData.comboIndex
+        StormJarlPlayerData localStorm = ModAttachments.getStormData(client.player);
+        int currentLocalAxeCombo = localStorm.getComboIndex();
+        if (currentLocalAxeCombo != lastObservedLocalAxeComboIndex) {
+            lastObservedLocalAxeComboIndex = currentLocalAxeCombo;
+            localPredictedNextAxeStep = Mth.clamp(currentLocalAxeCombo, AXE_STEP_SWEEP, AXE_STEP_FINISHER);
+            localAxeAwaitingSync = false;
+        }
+
+        // Track Lightning Judgement leap/slam and remote greataxe swings across visible players
+        for (Player player : client.level.players()) {
+            UUID id = player.getUUID();
+            boolean holdingAxe = player.getMainHandItem().is(ModItems.THUNDERFANG_AXE);
+            StormJarlPlayerData storm = ModAttachments.getStormData(player);
+            int slamTicks = storm.getSlamPendingTicks();
+            int prevSlam = PREV_SLAM_PENDING.getOrDefault(id, 0);
+            int cdTicks = storm.getJudgementCooldownTicks();
+            int prevCd = PREV_JUDGEMENT_COOLDOWN.getOrDefault(id, 0);
+
+            if (holdingAxe) {
+                if (slamTicks > 0 && prevSlam <= 0) {
+                    ACTIVE_AXE_ANIMS.put(id, new AxeAnimEntry(AXE_STEP_JUDGEMENT_RAISE, AXE_JUDGEMENT_RAISE_TICKS, true));
+                } else if (slamTicks == 0 && prevSlam > 0) {
+                    ACTIVE_AXE_ANIMS.put(id, new AxeAnimEntry(AXE_STEP_JUDGEMENT_SLAM, AXE_JUDGEMENT_SLAM_TICKS, false));
+                } else if (slamTicks == 0 && prevSlam == 0 && cdTicks > prevCd + 20) {
+                    ACTIVE_AXE_ANIMS.put(id, new AxeAnimEntry(AXE_STEP_JUDGEMENT_FULL, AXE_JUDGEMENT_FULL_TICKS, false));
+                }
+
+                // Remote multiplayer greataxe swing sync
+                if (player != client.player) {
+                    boolean swinging = player.swinging;
+                    boolean wasSwinging = PREV_REMOTE_AXE_SWINGING.getOrDefault(id, false);
+                    if (swinging && !wasSwinging && !ACTIVE_AXE_ANIMS.containsKey(id)) {
+                        int step = Mth.clamp(storm.getComboIndex(), AXE_STEP_SWEEP, AXE_STEP_FINISHER);
+                        ACTIVE_AXE_ANIMS.put(id, new AxeAnimEntry(step, resolveAxeDurationTicks(step), false));
+                    }
+                    PREV_REMOTE_AXE_SWINGING.put(id, swinging);
+                }
+            } else {
+                AxeAnimEntry activeAxe = ACTIVE_AXE_ANIMS.get(id);
+                if (activeAxe != null && activeAxe.holdAtEnd) {
+                    ACTIVE_AXE_ANIMS.remove(id);
+                }
+                PREV_REMOTE_AXE_SWINGING.remove(id);
+            }
+
+            PREV_SLAM_PENDING.put(id, slamTicks);
+            PREV_JUDGEMENT_COOLDOWN.put(id, cdTicks);
         }
     }
 
@@ -214,6 +397,30 @@ public final class ClientCombatAnimState {
         float clampedPartial = Mth.clamp(partialTick, 0.0f, 1.0f);
         float t = Mth.clamp((entry.animTicksElapsed + clampedPartial) / (float) entry.animDurationTicks, 0.0f, 1.0f);
         return new Snapshot(entry.activeStep, entry.isBatto, t);
+    }
+
+    /**
+     * Samples the interpolated normalized greataxe combat / Lightning Judgement progress for {@code thunderfang_axe},
+     * or returns {@code null} when idle.
+     */
+    @Nullable
+    public static Snapshot sampleGreataxe(@Nullable UUID playerId, float partialTick) {
+        if (playerId == null) {
+            return null;
+        }
+        AxeAnimEntry entry = ACTIVE_AXE_ANIMS.get(playerId);
+        if (entry == null || entry.animDurationTicks <= 0) {
+            return null;
+        }
+        float clampedPartial = Mth.clamp(partialTick, 0.0f, 1.0f);
+        float t = entry.holdAtEnd
+                ? Mth.clamp((entry.animTicksElapsed + clampedPartial) / (float) entry.animDurationTicks, 0.0f, 1.0f)
+                : Mth.clamp((entry.animTicksElapsed + clampedPartial) / (float) entry.animDurationTicks, 0.0f, 1.0f);
+        return new Snapshot(entry.activeStep, false, t);
+    }
+
+    public static boolean shouldSuppressGreataxeVanillaSwing(@Nullable UUID playerId) {
+        return playerId != null && AXE_SUPPRESS_VANILLA_TICKS.containsKey(playerId);
     }
 
     /**
@@ -240,9 +447,18 @@ public final class ClientCombatAnimState {
 
     public static void clear() {
         ACTIVE_ANIMS.clear();
+        ACTIVE_AXE_ANIMS.clear();
+        AXE_SUPPRESS_VANILLA_TICKS.clear();
+        PREV_SLAM_PENDING.clear();
+        PREV_JUDGEMENT_COOLDOWN.clear();
+        PREV_REMOTE_AXE_SWINGING.clear();
         lastLocalAttackGameTime = -100L;
         localPredictedNextStep = 0;
         localAwaitingServerSync = false;
+        lastLocalAxeAttackGameTime = -100L;
+        localPredictedNextAxeStep = 0;
+        lastObservedLocalAxeComboIndex = 0;
+        localAxeAwaitingSync = false;
     }
 
     /**
@@ -252,6 +468,20 @@ public final class ClientCombatAnimState {
         float c = Mth.clamp(x, 0.0f, 1.0f);
         float inv = 1.0f - c;
         return 1.0f - inv * inv * inv;
+    }
+
+    /**
+     * Heavy-weapon impact curve: brief inertial wind-in accelerating rapidly through the strike zone
+     * and decelerating with weighty momentum into follow-through.
+     */
+    public static float heavyImpactCurve(float x) {
+        float c = Mth.clamp(x, 0.0f, 1.0f);
+        if (c < 0.26f) {
+            float u = c / 0.26f;
+            return 0.18f * (u * u);
+        }
+        float u = (c - 0.26f) / 0.74f;
+        return 0.18f + 0.82f * easeOutCubic(u);
     }
 
     /**

@@ -7,6 +7,7 @@ import com.elementalregalia.core.combat.SpawnWindSlashVfxPayload;
 import com.elementalregalia.core.set.SetTracker;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModNetworking;
+import com.elementalregalia.set.thunder.StormJarlPlayerData;
 import com.elementalregalia.set.wind.RoninPlayerData;
 import com.elementalregalia.set.wind.WindRoninSet;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -61,6 +62,33 @@ public final class WindRoninClientHandler {
                 })
         );
 
+        ClientPlayNetworking.registerGlobalReceiver(ModNetworking.SyncStormStatePayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    ClientLevel level = context.client().level;
+                    Player targetPlayer = null;
+                    if (level != null) {
+                        Entity entity = level.getEntity(payload.entityId());
+                        if (entity instanceof Player found) {
+                            targetPlayer = found;
+                        }
+                    }
+                    if (targetPlayer == null) {
+                        targetPlayer = context.client().player;
+                    }
+                    if (targetPlayer != null) {
+                        StormJarlPlayerData stormData = ModAttachments.getStormData(targetPlayer);
+                        stormData.applySyncedState(
+                                payload.overloadCharges(),
+                                payload.comboIndex(),
+                                payload.counterWindowTicks(),
+                                payload.slamPendingTicks(),
+                                payload.judgementCooldownTicks(),
+                                payload.judgementCooldownMaxTicks()
+                        );
+                    }
+                })
+        );
+
         ClientPlayNetworking.registerGlobalReceiver(SpawnWindSlashVfxPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     ClientCombatAnimState.onSlashPayloadReceived(payload, context.client().player);
@@ -75,6 +103,9 @@ public final class WindRoninClientHandler {
             ClientCombatAnimState.tick(client);
 
             LocalPlayer player = client.player;
+            if (player != null && !client.isPaused()) {
+                ModAttachments.getStormData(player).tickClientTimers();
+            }
             if (player == null || client.isPaused() || client.screen != null) {
                 canAirJump = false;
                 wasJumpDown = false;

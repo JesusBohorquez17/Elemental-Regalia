@@ -2,12 +2,19 @@ package com.elementalregalia.client;
 
 import com.elementalregalia.ElementalRegalia;
 import com.elementalregalia.client.hud.RoninHudOverlay;
+import com.elementalregalia.client.renderer.ChainLightningArcRenderer;
 import com.elementalregalia.client.renderer.CycloneVortexRenderer;
+import com.elementalregalia.client.renderer.StormJarlArmorRenderer;
+import com.elementalregalia.client.renderer.ThunderCleaveArcRenderer;
+import com.elementalregalia.client.renderer.ThunderShockwaveRenderer;
+import com.elementalregalia.client.renderer.ThunderfangAxeRenderer;
 import com.elementalregalia.client.renderer.TyphoonWhisperRenderer;
 import com.elementalregalia.client.renderer.WindRoninArmorRenderer;
 import com.elementalregalia.client.renderer.WindSlashArcRenderer;
 import com.elementalregalia.registry.GeoRenderBridge;
 import com.elementalregalia.registry.ModEntities;
+import com.elementalregalia.set.storm.StormJarlArmorItem;
+import com.elementalregalia.set.storm.ThunderfangAxeItem;
 import com.elementalregalia.set.wind.TyphoonWhisperItem;
 import com.elementalregalia.set.wind.WindRoninArmorItem;
 import net.fabricmc.api.ClientModInitializer;
@@ -36,6 +43,18 @@ public class ElementalRegaliaClient implements ClientModInitializer {
             }
         }));
 
+        GeoRenderBridge.register(ThunderfangAxeItem.class, consumer -> consumer.accept(new GeoRenderProvider() {
+            private ThunderfangAxeRenderer renderer;
+
+            @Override
+            public GeoItemRenderer<?> getGeoItemRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new ThunderfangAxeRenderer();
+                }
+                return this.renderer;
+            }
+        }));
+
         GeoRenderBridge.register(WindRoninArmorItem.class, consumer -> consumer.accept(new GeoRenderProvider() {
             private WindRoninArmorRenderer renderer;
 
@@ -54,8 +73,29 @@ public class ElementalRegaliaClient implements ClientModInitializer {
             }
         }));
 
+        GeoRenderBridge.register(StormJarlArmorItem.class, consumer -> consumer.accept(new GeoRenderProvider() {
+            private StormJarlArmorRenderer renderer;
+
+            @Override
+            public <E extends LivingEntity, S extends HumanoidRenderState> HumanoidModel<?> getGeoArmorRenderer(
+                    E livingEntity,
+                    ItemStack itemStack,
+                    EquipmentSlot equipmentSlot,
+                    EquipmentClientInfo.LayerType layerType,
+                    HumanoidModel<S> original
+            ) {
+                if (this.renderer == null) {
+                    this.renderer = new StormJarlArmorRenderer();
+                }
+                return this.renderer;
+            }
+        }));
+
         EntityRendererRegistry.register(ModEntities.WIND_SLASH_ARC, WindSlashArcRenderer::new);
         EntityRendererRegistry.register(ModEntities.CYCLONE_VORTEX, CycloneVortexRenderer::new);
+        EntityRendererRegistry.register(ModEntities.THUNDER_CLEAVE_ARC, ThunderCleaveArcRenderer::new);
+        EntityRendererRegistry.register(ModEntities.CHAIN_LIGHTNING_ARC, ChainLightningArcRenderer::new);
+        EntityRendererRegistry.register(ModEntities.THUNDER_SHOCKWAVE, ThunderShockwaveRenderer::new);
 
         WindRoninClientHandler.init();
         RoninHudOverlay.init();

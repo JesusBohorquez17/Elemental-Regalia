@@ -61,6 +61,48 @@ public final class ModArmorMaterials {
             REPAIRS_WIND_RONIN_ARMOR
     );
 
+    public static final TagKey<Item> REPAIRS_STORM_JARL_ARMOR =
+            TagKey.create(Registries.ITEM, ElementalRegalia.id("repairs_storm_jarl_armor"));
+
+    public static final ResourceKey<EquipmentAsset> STORM_JARL_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, ElementalRegalia.id("storm_jarl"));
+
+    /**
+     * Armadura del Jarl de la Tormenta:
+     * - Base durability: 37 (Helmet 407, Chestplate 592, Leggings 555, Boots 481)
+     * - Total defense: 20 (3 + 8 + 6 + 3)
+     * - Toughness: 2.0 per piece (8.0 total)
+     * - Knockback resistance: 0.1 per piece (0.4 base)
+     * - Enchantability: 15
+     */
+    public static final ArmorMaterial STORM_JARL = new ArmorMaterial(
+            37,
+            Map.of(
+                    ArmorType.HELMET, 3,
+                    ArmorType.CHESTPLATE, 8,
+                    ArmorType.LEGGINGS, 6,
+                    ArmorType.BOOTS, 3
+            ),
+            15,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            2.0F,
+            0.1F,
+            REPAIRS_STORM_JARL_ARMOR,
+            STORM_JARL_ASSET
+    );
+
+    /**
+     * ToolMaterial for Thunderfang bearded greataxe (1850 durability, 15 enchantability).
+     */
+    public static final ToolMaterial STORM_JARL_AXE = new ToolMaterial(
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
+            1850,
+            8.0F,
+            0.0F,
+            15,
+            REPAIRS_STORM_JARL_ARMOR
+    );
+
     private ModArmorMaterials() {
     }
 

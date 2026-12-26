@@ -7,15 +7,27 @@
   "item.elemental_regalia.wind_ronin_boots": "Sandalias Tabi del Vendaval",
   "item.elemental_regalia.typhoon_whisper": "Susurro de Tifón",
   "item.elemental_regalia.gale_core": "Núcleo de Vendaval",
+  "item.elemental_regalia.storm_jarl_helmet": "Yelmo del Jarl de la Tormenta",
+  "item.elemental_regalia.storm_jarl_chestplate": "Cota de Hierro y Manto de Lobo",
+  "item.elemental_regalia.storm_jarl_leggings": "Faldón de Batalla y Cota de Malla",
+  "item.elemental_regalia.storm_jarl_boots": "Botas Pesadas de Piel y Acero",
+  "item.elemental_regalia.thunderfang_axe": "Colmillo de Trueno",
+  "item.elemental_regalia.storm_core": "Núcleo de Tormenta",
+
+  "effect.elemental_regalia.electrified": "Electrificado",
 
   "entity.elemental_regalia.wind_slash_arc": "Arco de Corte de Viento",
   "entity.elemental_regalia.cyclone_vortex": "Vórtice de Ciclón",
+  "entity.elemental_regalia.thunder_cleave_arc": "Arco de Hacha Eléctrico",
+  "entity.elemental_regalia.chain_lightning_arc": "Rayo en Cadena",
+  "entity.elemental_regalia.thunder_shockwave": "Onda de Choque del Relámpago",
 
   "config.elemental_regalia.title": "Configuración de Elemental Regalia",
   "config.elemental_regalia.category.combat": "Combate y Sets",
   "config.elemental_regalia.category.visuals": "Efectos Visuales",
   "config.elemental_regalia.group.iaijutsu": "Estilo Iaijutsu / Battōjutsu",
   "config.elemental_regalia.group.wind_ronin": "Set Ronin del Vendaval",
+  "config.elemental_regalia.group.storm_jarl": "Set Jarl de la Tormenta",
 
   "config.elemental_regalia.combo_window_ticks": "Ventana de combo (ticks)",
   "config.elemental_regalia.combo_window_ticks.desc": "Tiempo en ticks para encadenar el siguiente golpe antes de reiniciar el combo (20 ticks = 1s).",
@@ -39,6 +51,14 @@
   "config.elemental_regalia.show_ronin_hud.desc": "Muestra las cargas de Ráfaga, el estado Battō y los pasos del combo Iaijutsu en pantalla.",
   "config.elemental_regalia.particle_density": "Densidad de partículas VFX",
   "config.elemental_regalia.particle_density.desc": "Multiplicador de densidad para partículas de viento y cortes.",
+  "config.elemental_regalia.judgement_cooldown_ticks": "Enfriamiento de Juicio del Relámpago (ticks)",
+  "config.elemental_regalia.judgement_cooldown_ticks.desc": "Tiempo de recarga de la habilidad activa Juicio del Relámpago (160 ticks = 8s).",
+  "config.elemental_regalia.judgement_bolt_damage": "Daño por rayo de Juicio del Relámpago",
+  "config.elemental_regalia.judgement_bolt_damage.desc": "Daño eléctrico infligido por cada rayo invocado al consumir cargas de Sobrecarga Estática.",
+  "config.elemental_regalia.electrified_execute_bonus": "Bono de Remate Berserker (Electrificado)",
+  "config.elemental_regalia.electrified_execute_bonus.desc": "Daño extra contra enemigos Electrificados con Colmillo de Trueno (0.30 = +30%).",
 
-  "hud.elemental_regalia.batto": "Battō"
+  "hud.elemental_regalia.batto": "Battō",
+  "hud.elemental_regalia.thunder_counter": "Trueno",
+  "hud.elemental_regalia.judgement_ready": "Listo"
 }

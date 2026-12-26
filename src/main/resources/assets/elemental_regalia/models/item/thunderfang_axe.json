@@ -1,0 +1,131 @@
+{
+  "parent": "builtin/entity",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "particle": "elemental_regalia:item/thunderfang_axe_icon"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        26,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -1.2,
+        1.2
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        26,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -1.2,
+        1.2
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        10,
+        10,
+        -8
+      ],
+      "translation": [
+        2.2,
+        -3.8,
+        -4.5
+      ],
+      "scale": [
+        0.66,
+        0.66,
+        0.66
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        10,
+        10,
+        8
+      ],
+      "translation": [
+        2.2,
+        -3.8,
+        -4.5
+      ],
+      "scale": [
+        0.66,
+        0.66,
+        0.66
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -35,
+        -45
+      ],
+      "translation": [
+        -1.5,
+        -2.0,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        -45
+      ],
+      "translation": [
+        0,
+        -2.0,
+        -0.5
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

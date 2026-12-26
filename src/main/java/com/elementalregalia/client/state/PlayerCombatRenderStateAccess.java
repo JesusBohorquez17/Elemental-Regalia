@@ -10,6 +10,10 @@ public interface PlayerCombatRenderStateAccess {
 
     void er_setHoldingKatana(boolean holdingKatana);
 
+    boolean er_isHoldingGreataxe();
+
+    void er_setHoldingGreataxe(boolean holdingGreataxe);
+
     boolean er_isSheathed();
 
     void er_setSheathed(boolean sheathed);

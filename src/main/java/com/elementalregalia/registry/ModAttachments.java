@@ -1,6 +1,7 @@
 package com.elementalregalia.registry;
 
 import com.elementalregalia.ElementalRegalia;
+import com.elementalregalia.set.thunder.StormJarlPlayerData;
 import com.elementalregalia.set.wind.RoninPlayerData;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -18,11 +19,23 @@ public final class ModAttachments {
             builder -> builder.initializer(RoninPlayerData::new)
     );
 
+    /**
+     * Transient per-player Storm Jarl & Berserker del Norte state (resets cleanly on respawn).
+     */
+    public static final AttachmentType<StormJarlPlayerData> STORM_JARL_PLAYER_DATA = AttachmentRegistry.create(
+            ElementalRegalia.id("storm_jarl_player_data"),
+            builder -> builder.initializer(StormJarlPlayerData::new)
+    );
+
     private ModAttachments() {
     }
 
     public static RoninPlayerData getRoninData(Player player) {
         return player.getAttachedOrCreate(RONIN_PLAYER_DATA);
+    }
+
+    public static StormJarlPlayerData getStormData(Player player) {
+        return player.getAttachedOrCreate(STORM_JARL_PLAYER_DATA);
     }
 
     public static void init() {

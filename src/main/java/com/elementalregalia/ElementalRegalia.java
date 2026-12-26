@@ -8,10 +8,15 @@ import com.elementalregalia.core.set.SetTracker;
 import com.elementalregalia.registry.ModArmorMaterials;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModCreativeTabs;
+import com.elementalregalia.registry.ModEffects;
 import com.elementalregalia.registry.ModEntities;
 import com.elementalregalia.registry.ModItems;
 import com.elementalregalia.registry.ModNetworking;
 import com.elementalregalia.registry.RoninSheatheStateBridge;
+import com.elementalregalia.set.thunder.BerserkerCombatStyle;
+import com.elementalregalia.set.thunder.LightningJudgementHandler;
+import com.elementalregalia.set.thunder.StormJarlMechanics;
+import com.elementalregalia.set.thunder.StormJarlSet;
 import com.elementalregalia.set.wind.CycloneSlashHandler;
 import com.elementalregalia.set.wind.WindRoninMechanics;
 import com.elementalregalia.set.wind.WindRoninSet;
@@ -33,6 +38,7 @@ public class ElementalRegalia implements ModInitializer {
     public void onInitialize() {
         ModConfig.load();
         ModArmorMaterials.init();
+        ModEffects.init();
         ModItems.init();
         ModEntities.init();
         ModCreativeTabs.init();
@@ -41,11 +47,15 @@ public class ElementalRegalia implements ModInitializer {
         ModNetworking.registerServerReceivers();
 
         CombatStyleRegistry.register(IaijutsuCombatStyle.INSTANCE);
+        CombatStyleRegistry.register(BerserkerCombatStyle.INSTANCE);
         SetTracker.register(WindRoninSet.INSTANCE);
+        SetTracker.register(StormJarlSet.INSTANCE);
 
         CombatStyleHandler.init();
         WindRoninMechanics.init();
+        StormJarlMechanics.init();
         CycloneSlashHandler.init();
+        LightningJudgementHandler.init();
         RoninSheatheStateBridge.setSheathedPredicate(
                 entity -> entity instanceof Player player && ModAttachments.getRoninData(player).isSheathed()
         );

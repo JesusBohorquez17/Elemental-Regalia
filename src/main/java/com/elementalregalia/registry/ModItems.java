@@ -1,6 +1,9 @@
 package com.elementalregalia.registry;
 
 import com.elementalregalia.ElementalRegalia;
+import com.elementalregalia.set.storm.StormCoreItem;
+import com.elementalregalia.set.storm.StormJarlArmorItem;
+import com.elementalregalia.set.storm.ThunderfangAxeItem;
 import com.elementalregalia.set.wind.GaleCoreItem;
 import com.elementalregalia.set.wind.TyphoonWhisperItem;
 import com.elementalregalia.set.wind.WindRoninArmorItem;
@@ -48,6 +51,36 @@ public final class ModItems {
             props -> new GaleCoreItem(props.rarity(Rarity.RARE))
     );
 
+    public static final Item STORM_JARL_HELMET = register(
+            "storm_jarl_helmet",
+            props -> new StormJarlArmorItem(ModArmorMaterials.STORM_JARL, ArmorType.HELMET, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item STORM_JARL_CHESTPLATE = register(
+            "storm_jarl_chestplate",
+            props -> new StormJarlArmorItem(ModArmorMaterials.STORM_JARL, ArmorType.CHESTPLATE, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item STORM_JARL_LEGGINGS = register(
+            "storm_jarl_leggings",
+            props -> new StormJarlArmorItem(ModArmorMaterials.STORM_JARL, ArmorType.LEGGINGS, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item STORM_JARL_BOOTS = register(
+            "storm_jarl_boots",
+            props -> new StormJarlArmorItem(ModArmorMaterials.STORM_JARL, ArmorType.BOOTS, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item THUNDERFANG_AXE = register(
+            "thunderfang_axe",
+            props -> new ThunderfangAxeItem(ModArmorMaterials.STORM_JARL_AXE, 9.0F, -3.0F, props.rarity(Rarity.EPIC))
+    );
+
+    public static final Item STORM_CORE = register(
+            "storm_core",
+            props -> new StormCoreItem(props.rarity(Rarity.RARE))
+    );
+
     private ModItems() {
     }
 
@@ -59,6 +92,7 @@ public final class ModItems {
     }
 
     public static void init() {
+        ThunderfangAxeItem.registerReachAttribute(THUNDERFANG_AXE);
         ElementalRegalia.LOGGER.debug("Registered Elemental Regalia items.");
     }
 }

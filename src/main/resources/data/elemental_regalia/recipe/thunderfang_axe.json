@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DDS",
+    "DWC",
+    " W "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "W": "minecraft:dark_oak_log",
+    "C": "minecraft:copper_ingot",
+    "S": "elemental_regalia:storm_core"
+  },
+  "result": {
+    "id": "elemental_regalia:thunderfang_axe",
+    "count": 1
+  }
+}

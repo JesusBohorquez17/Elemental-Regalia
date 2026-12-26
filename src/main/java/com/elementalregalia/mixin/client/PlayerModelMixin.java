@@ -24,7 +24,8 @@ public abstract class PlayerModelMixin {
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;)V", at = @At("TAIL"))
     private void elementalRegalia$syncOuterLayers(PlayerRenderState state, CallbackInfo ci) {
-        if (!(state instanceof PlayerCombatRenderStateAccess combat) || !combat.er_isHoldingKatana()) {
+        if (!(state instanceof PlayerCombatRenderStateAccess combat)
+                || (!combat.er_isHoldingKatana() && !combat.er_isHoldingGreataxe())) {
             return;
         }
         this.leftSleeve.resetPose();

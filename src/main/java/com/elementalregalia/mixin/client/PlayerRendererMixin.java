@@ -3,7 +3,6 @@ package com.elementalregalia.mixin.client;
 import com.elementalregalia.client.state.ClientCombatAnimState;
 import com.elementalregalia.client.state.PlayerCombatRenderStateAccess;
 import com.elementalregalia.client.state.WindRoninRenderStateAccess;
-import com.elementalregalia.core.combat.CombatStyleProvider;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModItems;
 import com.elementalregalia.set.wind.RoninPlayerData;
@@ -29,25 +28,30 @@ public abstract class PlayerRendererMixin {
             CallbackInfo ci
     ) {
         ItemStack mainHand = player.getMainHandItem();
-        boolean holdingKatana = mainHand.is(ModItems.TYPHOON_WHISPER)
-                || mainHand.getItem() instanceof CombatStyleProvider;
+        boolean holdingKatana = mainHand.is(ModItems.TYPHOON_WHISPER);
+        boolean holdingGreataxe = mainHand.is(ModItems.THUNDERFANG_AXE);
         RoninPlayerData data = ModAttachments.getRoninData(player);
-        ClientCombatAnimState.Snapshot animSnap = (holdingKatana
+        ClientCombatAnimState.Snapshot animSnap = null;
+        if (holdingKatana
                 && data.getSheathingTicks() <= 0
-                && data.getDashTicksRemaining() <= 0)
-                ? ClientCombatAnimState.sample(player.getUUID(), partialTick)
-                : null;
+                && data.getDashTicksRemaining() <= 0) {
+            animSnap = ClientCombatAnimState.sample(player.getUUID(), partialTick);
+        } else if (holdingGreataxe) {
+            animSnap = ClientCombatAnimState.sampleGreataxe(player.getUUID(), partialTick);
+        }
 
         boolean activelySwinging = animSnap != null;
         boolean effectivelySheathed = data.isSheathed() && !activelySwinging;
 
-        if (holdingKatana && (activelySwinging || !effectivelySheathed)) {
-            // Suppress vanilla generic chop so HumanoidModelMixin drives 3rd-person Iaijutsu poses cleanly
+        if ((holdingKatana && (activelySwinging || !effectivelySheathed))
+                || (holdingGreataxe && (activelySwinging || ClientCombatAnimState.shouldSuppressGreataxeVanillaSwing(player.getUUID())))) {
+            // Suppress vanilla generic chop so HumanoidModelMixin drives 3rd-person procedural poses cleanly
             state.attackTime = 0.0f;
         }
 
         if (state instanceof PlayerCombatRenderStateAccess combatState) {
             combatState.er_setHoldingKatana(holdingKatana);
+            combatState.er_setHoldingGreataxe(holdingGreataxe);
             combatState.er_setSheathed(effectivelySheathed);
             combatState.er_setSheathingTicks(data.getSheathingTicks());
             combatState.er_setComboIndex(data.getComboIndex());

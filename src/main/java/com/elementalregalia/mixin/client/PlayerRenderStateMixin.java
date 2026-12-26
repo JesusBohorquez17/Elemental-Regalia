@@ -11,6 +11,9 @@ public class PlayerRenderStateMixin implements PlayerCombatRenderStateAccess {
     private boolean er_holdingKatana;
 
     @Unique
+    private boolean er_holdingGreataxe;
+
+    @Unique
     private boolean er_isSheathed;
 
     @Unique
@@ -36,6 +39,16 @@ public class PlayerRenderStateMixin implements PlayerCombatRenderStateAccess {
     @Override
     public void er_setHoldingKatana(boolean holdingKatana) {
         this.er_holdingKatana = holdingKatana;
+    }
+
+    @Override
+    public boolean er_isHoldingGreataxe() {
+        return this.er_holdingGreataxe;
+    }
+
+    @Override
+    public void er_setHoldingGreataxe(boolean holdingGreataxe) {
+        this.er_holdingGreataxe = holdingGreataxe;
     }
 
     @Override

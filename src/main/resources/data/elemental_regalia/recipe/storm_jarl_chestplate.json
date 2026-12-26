@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W W",
+    "ISI",
+    "LIL"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather",
+    "S": "elemental_regalia:storm_core"
+  },
+  "result": {
+    "id": "elemental_regalia:storm_jarl_chestplate",
+    "count": 1
+  }
+}
