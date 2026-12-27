@@ -1,11 +1,14 @@
 package com.elementalregalia.mixin.client;
 
+import com.elementalregalia.client.EmberRangerClientHandler;
 import com.elementalregalia.client.state.ClientCombatAnimState;
 import com.elementalregalia.client.state.PlayerCombatRenderStateAccess;
 import com.elementalregalia.client.state.WindRoninRenderStateAccess;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModItems;
 import com.elementalregalia.set.wind.RoninPlayerData;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
@@ -30,6 +33,7 @@ public abstract class PlayerRendererMixin {
         ItemStack mainHand = player.getMainHandItem();
         boolean holdingKatana = mainHand.is(ModItems.TYPHOON_WHISPER);
         boolean holdingGreataxe = mainHand.is(ModItems.THUNDERFANG_AXE);
+        boolean holdingEmberBow = mainHand.is(ModItems.EMBER_RECURVE_BOW);
         RoninPlayerData data = ModAttachments.getRoninData(player);
         ClientCombatAnimState.Snapshot animSnap = null;
         if (holdingKatana
@@ -44,7 +48,8 @@ public abstract class PlayerRendererMixin {
         boolean effectivelySheathed = data.isSheathed() && !activelySwinging;
 
         if ((holdingKatana && (activelySwinging || !effectivelySheathed))
-                || (holdingGreataxe && (activelySwinging || ClientCombatAnimState.shouldSuppressGreataxeVanillaSwing(player.getUUID())))) {
+                || (holdingGreataxe && (activelySwinging || ClientCombatAnimState.shouldSuppressGreataxeVanillaSwing(player.getUUID())))
+                || holdingEmberBow) {
             // Suppress vanilla generic chop so HumanoidModelMixin drives 3rd-person procedural poses cleanly
             state.attackTime = 0.0f;
         }
@@ -52,9 +57,29 @@ public abstract class PlayerRendererMixin {
         if (state instanceof PlayerCombatRenderStateAccess combatState) {
             combatState.er_setHoldingKatana(holdingKatana);
             combatState.er_setHoldingGreataxe(holdingGreataxe);
+            combatState.er_setHoldingEmberBow(holdingEmberBow);
             combatState.er_setSheathed(effectivelySheathed);
             combatState.er_setSheathingTicks(data.getSheathingTicks());
             combatState.er_setComboIndex(data.getComboIndex());
+
+            if (holdingEmberBow) {
+                combatState.er_setBowChargeProgress(EmberRangerClientHandler.sampleBowCharge(player, partialTick));
+                EmberRangerClientHandler.BowRecoilSnapshot recoilSnap =
+                        EmberRangerClientHandler.sampleBowRecoil(player.getUUID(), partialTick);
+                if (recoilSnap != null) {
+                    combatState.er_setBowRecoilProgress(recoilSnap.progress());
+                    combatState.er_setBowShotKind(recoilSnap.shotKind());
+                } else {
+                    combatState.er_setBowRecoilProgress(-1.0f);
+                    combatState.er_setBowShotKind(0);
+                }
+                combatState.er_setBowEvadeProgress(EmberRangerClientHandler.sampleBowEvade(player.getUUID(), partialTick));
+            } else {
+                combatState.er_setBowChargeProgress(0.0f);
+                combatState.er_setBowRecoilProgress(-1.0f);
+                combatState.er_setBowShotKind(0);
+                combatState.er_setBowEvadeProgress(EmberRangerClientHandler.sampleBowEvade(player.getUUID(), partialTick));
+            }
 
             if (activelySwinging) {
                 combatState.er_setAttackStep(animSnap.activeStep());
@@ -70,6 +95,35 @@ public abstract class PlayerRendererMixin {
         if (state instanceof WindRoninRenderStateAccess armorAccess) {
             // Hide hilt inside katana_saya immediately when Typhoon Whisper is drawn or actively unsheathing (Batto)
             armorAccess.elementalRegalia$setHideKatanaHiltInSaya(holdingKatana && !effectivelySheathed);
+        }
+    }
+
+    /**
+     * Applies a smooth 360-degree backward somersault around the player's center of mass
+     * during the Ember Ranger's "Marca de Presa" evasive leap, strictly reading from
+     * {@link PlayerRenderState}. Positive {@link Axis#XP} rotates the head backward (+Z)
+     * and swings the feet forward-upward (-Z -> +Y) in entity model space.
+     */
+    @Inject(
+            method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+            at = @At("TAIL")
+    )
+    private void elementalRegalia$applyPreyMarkBackflip(
+            PlayerRenderState state,
+            PoseStack poseStack,
+            float bodyRot,
+            float scale,
+            CallbackInfo ci
+    ) {
+        if (!(state instanceof PlayerCombatRenderStateAccess combat)) {
+            return;
+        }
+        float backflipProgress = combat.er_getBowEvadeProgress();
+        if (backflipProgress > 0.0f && backflipProgress < 1.0f) {
+            float eased = ClientCombatAnimState.smoothStep(backflipProgress);
+            poseStack.translate(0.0f, 0.9f, 0.0f);
+            poseStack.mulPose(Axis.XP.rotationDegrees(360.0f * eased));
+            poseStack.translate(0.0f, -0.9f, 0.0f);
         }
     }
 }

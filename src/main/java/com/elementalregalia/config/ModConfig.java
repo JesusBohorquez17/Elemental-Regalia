@@ -73,6 +73,16 @@ public class ModConfig {
     @SerialEntry
     public float electrifiedExecuteBonus = 0.30f;
 
+    // --- Ember Ranger Set & Emberfang Recurve Bow ---
+    @SerialEntry
+    public int preyMarkCooldownTicks = 200;
+
+    @SerialEntry
+    public int preyMarkDurationTicks = 160;
+
+    @SerialEntry
+    public float preyMarkDetonationDamage = 4.5f;
+
     // --- Visuals / VFX ---
     @SerialEntry
     public boolean showRoninHud = true;
@@ -175,6 +185,27 @@ public class ModConfig {
                                         .description(OptionDescription.of(Component.translatable("config.elemental_regalia.electrified_execute_bonus.desc")))
                                         .binding(defaults.electrifiedExecuteBonus, () -> config.electrifiedExecuteBonus, v -> config.electrifiedExecuteBonus = v)
                                         .controller(opt -> FloatSliderControllerBuilder.create(opt).range(0.0f, 1.0f).step(0.05f))
+                                        .build())
+                                .build())
+                        .group(OptionGroup.createBuilder()
+                                .name(Component.translatable("config.elemental_regalia.group.ember_ranger"))
+                                .option(Option.<Integer>createBuilder()
+                                        .name(Component.translatable("config.elemental_regalia.prey_mark_cooldown_ticks"))
+                                        .description(OptionDescription.of(Component.translatable("config.elemental_regalia.prey_mark_cooldown_ticks.desc")))
+                                        .binding(defaults.preyMarkCooldownTicks, () -> config.preyMarkCooldownTicks, v -> config.preyMarkCooldownTicks = v)
+                                        .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(60, 400).step(10))
+                                        .build())
+                                .option(Option.<Integer>createBuilder()
+                                        .name(Component.translatable("config.elemental_regalia.prey_mark_duration_ticks"))
+                                        .description(OptionDescription.of(Component.translatable("config.elemental_regalia.prey_mark_duration_ticks.desc")))
+                                        .binding(defaults.preyMarkDurationTicks, () -> config.preyMarkDurationTicks, v -> config.preyMarkDurationTicks = v)
+                                        .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(80, 320).step(20))
+                                        .build())
+                                .option(Option.<Float>createBuilder()
+                                        .name(Component.translatable("config.elemental_regalia.prey_mark_detonation_damage"))
+                                        .description(OptionDescription.of(Component.translatable("config.elemental_regalia.prey_mark_detonation_damage.desc")))
+                                        .binding(defaults.preyMarkDetonationDamage, () -> config.preyMarkDetonationDamage, v -> config.preyMarkDetonationDamage = v)
+                                        .controller(opt -> FloatSliderControllerBuilder.create(opt).range(1.5f, 12.0f).step(0.5f))
                                         .build())
                                 .build())
                         .build())

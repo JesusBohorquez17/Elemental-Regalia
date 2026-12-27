@@ -13,14 +13,22 @@
   "item.elemental_regalia.storm_jarl_boots": "Heavy Fur & Steel Boots",
   "item.elemental_regalia.thunderfang_axe": "Thunderfang Greataxe",
   "item.elemental_regalia.storm_core": "Storm Core",
+  "item.elemental_regalia.ember_ranger_helmet": "Ember Ranger Hood",
+  "item.elemental_regalia.ember_ranger_chestplate": "Hunter's Coat & Quiver",
+  "item.elemental_regalia.ember_ranger_leggings": "Tracker's Leggings",
+  "item.elemental_regalia.ember_ranger_boots": "High Scout Boots",
+  "item.elemental_regalia.ember_recurve_bow": "Emberfang Recurve Bow",
+  "item.elemental_regalia.ember_core": "Ember Core",
 
   "effect.elemental_regalia.electrified": "Electrified",
+  "effect.elemental_regalia.prey_mark": "Prey Mark",
 
   "entity.elemental_regalia.wind_slash_arc": "Wind Slash Arc",
   "entity.elemental_regalia.cyclone_vortex": "Cyclone Vortex",
   "entity.elemental_regalia.thunder_cleave_arc": "Thunder Cleave Arc",
   "entity.elemental_regalia.chain_lightning_arc": "Chain Lightning Arc",
   "entity.elemental_regalia.thunder_shockwave": "Thunder Shockwave",
+  "entity.elemental_regalia.ember_arrow": "Ember Arrow",
 
   "config.elemental_regalia.title": "Elemental Regalia Configuration",
   "config.elemental_regalia.category.combat": "Combat & Sets",
@@ -28,6 +36,7 @@
   "config.elemental_regalia.group.iaijutsu": "Iaijutsu / Battojutsu Style",
   "config.elemental_regalia.group.wind_ronin": "Wind Ronin Set",
   "config.elemental_regalia.group.storm_jarl": "Storm Jarl Set",
+  "config.elemental_regalia.group.ember_ranger": "Ember Ranger Set",
 
   "config.elemental_regalia.combo_window_ticks": "Combo Window (ticks)",
   "config.elemental_regalia.combo_window_ticks.desc": "Time in ticks to chain the next strike before the combo resets (20 ticks = 1s).",
@@ -57,8 +66,24 @@
   "config.elemental_regalia.judgement_bolt_damage.desc": "Controlled electric damage dealt by each lightning strike when consuming Static Overload charges.",
   "config.elemental_regalia.electrified_execute_bonus": "Berserker Execute Bonus (Electrified)",
   "config.elemental_regalia.electrified_execute_bonus.desc": "Extra damage dealt by Thunderfang against Electrified targets (0.30 = +30%).",
+  "config.elemental_regalia.prey_mark_cooldown_ticks": "Prey Mark Cooldown (ticks)",
+  "config.elemental_regalia.prey_mark_cooldown_ticks.desc": "Cooldown of the Prey Mark active ability (200 ticks = 10s).",
+  "config.elemental_regalia.prey_mark_duration_ticks": "Prey Mark Duration (ticks)",
+  "config.elemental_regalia.prey_mark_duration_ticks.desc": "Duration of the Prey Mark status applied by the signal flare arrow (160 ticks = 8s).",
+  "config.elemental_regalia.prey_mark_detonation_damage": "Prey Mark Detonation Damage",
+  "config.elemental_regalia.prey_mark_detonation_damage.desc": "AoE fire damage (3.0-block radius) dealt when hitting a marked target with ember arrows.",
 
   "hud.elemental_regalia.batto": "Battō",
   "hud.elemental_regalia.thunder_counter": "Thunder",
-  "hud.elemental_regalia.judgement_ready": "Ready"
+  "hud.elemental_regalia.judgement_ready": "Ready",
+  "hud.elemental_regalia.prey_mark_ready": "Ready",
+
+  "advancement.elemental_regalia.root.title": "Elemental Regalia",
+  "advancement.elemental_regalia.root.description": "Forge your first elemental core to awaken ancient combat styles.",
+  "advancement.elemental_regalia.wind_ronin_set.title": "Wind Ronin",
+  "advancement.elemental_regalia.wind_ronin_set.description": "Craft the complete Wind Ronin armor set and the Typhoon Whisper katana.",
+  "advancement.elemental_regalia.storm_jarl_set.title": "Storm Jarl",
+  "advancement.elemental_regalia.storm_jarl_set.description": "Craft the complete Storm Jarl armor set and the Thunderfang Greataxe.",
+  "advancement.elemental_regalia.ember_ranger_set.title": "Ember Ranger",
+  "advancement.elemental_regalia.ember_ranger_set.description": "Craft the complete Ember Ranger armor set and the Emberfang Recurve Bow."
 }

@@ -1,6 +1,9 @@
 package com.elementalregalia.registry;
 
 import com.elementalregalia.ElementalRegalia;
+import com.elementalregalia.set.ember.EmberCoreItem;
+import com.elementalregalia.set.ember.EmberRangerArmorItem;
+import com.elementalregalia.set.ember.EmberRecurveBowItem;
 import com.elementalregalia.set.storm.StormCoreItem;
 import com.elementalregalia.set.storm.StormJarlArmorItem;
 import com.elementalregalia.set.storm.ThunderfangAxeItem;
@@ -79,6 +82,36 @@ public final class ModItems {
     public static final Item STORM_CORE = register(
             "storm_core",
             props -> new StormCoreItem(props.rarity(Rarity.RARE))
+    );
+
+    public static final Item EMBER_RANGER_HELMET = register(
+            "ember_ranger_helmet",
+            props -> new EmberRangerArmorItem(ModArmorMaterials.EMBER_RANGER, ArmorType.HELMET, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item EMBER_RANGER_CHESTPLATE = register(
+            "ember_ranger_chestplate",
+            props -> new EmberRangerArmorItem(ModArmorMaterials.EMBER_RANGER, ArmorType.CHESTPLATE, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item EMBER_RANGER_LEGGINGS = register(
+            "ember_ranger_leggings",
+            props -> new EmberRangerArmorItem(ModArmorMaterials.EMBER_RANGER, ArmorType.LEGGINGS, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item EMBER_RANGER_BOOTS = register(
+            "ember_ranger_boots",
+            props -> new EmberRangerArmorItem(ModArmorMaterials.EMBER_RANGER, ArmorType.BOOTS, props.rarity(Rarity.RARE))
+    );
+
+    public static final Item EMBER_RECURVE_BOW = register(
+            "ember_recurve_bow",
+            props -> new EmberRecurveBowItem(props.durability(1650).enchantable(15).rarity(Rarity.EPIC))
+    );
+
+    public static final Item EMBER_CORE = register(
+            "ember_core",
+            props -> new EmberCoreItem(props.rarity(Rarity.RARE))
     );
 
     private ModItems() {

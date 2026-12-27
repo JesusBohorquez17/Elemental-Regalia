@@ -1,6 +1,7 @@
 package com.elementalregalia.registry;
 
 import com.elementalregalia.ElementalRegalia;
+import com.elementalregalia.set.ember.EmberRangerPlayerData;
 import com.elementalregalia.set.thunder.StormJarlPlayerData;
 import com.elementalregalia.set.wind.RoninPlayerData;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -27,6 +28,14 @@ public final class ModAttachments {
             builder -> builder.initializer(StormJarlPlayerData::new)
     );
 
+    /**
+     * Transient per-player Ember Ranger bow combo, ignited tips, thermal charge, and tracking state.
+     */
+    public static final AttachmentType<EmberRangerPlayerData> EMBER_RANGER_PLAYER_DATA = AttachmentRegistry.create(
+            ElementalRegalia.id("ember_ranger_player_data"),
+            builder -> builder.initializer(EmberRangerPlayerData::new)
+    );
+
     private ModAttachments() {
     }
 
@@ -36,6 +45,10 @@ public final class ModAttachments {
 
     public static StormJarlPlayerData getStormData(Player player) {
         return player.getAttachedOrCreate(STORM_JARL_PLAYER_DATA);
+    }
+
+    public static EmberRangerPlayerData getEmberData(Player player) {
+        return player.getAttachedOrCreate(EMBER_RANGER_PLAYER_DATA);
     }
 
     public static void init() {

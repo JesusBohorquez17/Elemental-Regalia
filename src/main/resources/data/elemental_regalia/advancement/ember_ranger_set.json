@@ -1,0 +1,32 @@
+{
+  "parent": "elemental_regalia:root",
+  "display": {
+    "icon": {
+      "id": "elemental_regalia:ember_recurve_bow"
+    },
+    "title": {
+      "translate": "advancement.elemental_regalia.ember_ranger_set.title"
+    },
+    "description": {
+      "translate": "advancement.elemental_regalia.ember_ranger_set.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_ember_ranger_set": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "elemental_regalia:ember_ranger_helmet" },
+          { "items": "elemental_regalia:ember_ranger_chestplate" },
+          { "items": "elemental_regalia:ember_ranger_leggings" },
+          { "items": "elemental_regalia:ember_ranger_boots" },
+          { "items": "elemental_regalia:ember_recurve_bow" }
+        ]
+      }
+    }
+  }
+}

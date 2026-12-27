@@ -1,0 +1,32 @@
+{
+  "parent": "elemental_regalia:root",
+  "display": {
+    "icon": {
+      "id": "elemental_regalia:typhoon_whisper"
+    },
+    "title": {
+      "translate": "advancement.elemental_regalia.wind_ronin_set.title"
+    },
+    "description": {
+      "translate": "advancement.elemental_regalia.wind_ronin_set.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_wind_ronin_set": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "elemental_regalia:wind_ronin_helmet" },
+          { "items": "elemental_regalia:wind_ronin_chestplate" },
+          { "items": "elemental_regalia:wind_ronin_leggings" },
+          { "items": "elemental_regalia:wind_ronin_boots" },
+          { "items": "elemental_regalia:typhoon_whisper" }
+        ]
+      }
+    }
+  }
+}

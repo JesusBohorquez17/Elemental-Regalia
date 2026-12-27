@@ -36,6 +36,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STORM_JARL_BOOTS);
                         output.accept(ModItems.THUNDERFANG_AXE);
                         output.accept(ModItems.STORM_CORE);
+                        output.accept(ModItems.EMBER_RANGER_HELMET);
+                        output.accept(ModItems.EMBER_RANGER_CHESTPLATE);
+                        output.accept(ModItems.EMBER_RANGER_LEGGINGS);
+                        output.accept(ModItems.EMBER_RANGER_BOOTS);
+                        output.accept(ModItems.EMBER_RECURVE_BOW);
+                        output.accept(ModItems.EMBER_CORE);
                     })
                     .build()
     );

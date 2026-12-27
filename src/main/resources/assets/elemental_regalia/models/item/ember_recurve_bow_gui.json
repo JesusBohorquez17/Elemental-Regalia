@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "elemental_regalia:item/ember_recurve_bow_icon"
+  }
+}

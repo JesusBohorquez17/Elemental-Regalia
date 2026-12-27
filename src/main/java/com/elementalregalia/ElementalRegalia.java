@@ -13,6 +13,9 @@ import com.elementalregalia.registry.ModEntities;
 import com.elementalregalia.registry.ModItems;
 import com.elementalregalia.registry.ModNetworking;
 import com.elementalregalia.registry.RoninSheatheStateBridge;
+import com.elementalregalia.set.ember.EmberRangerMechanics;
+import com.elementalregalia.set.ember.EmberRangerSet;
+import com.elementalregalia.set.ember.PreyMarkHandler;
 import com.elementalregalia.set.thunder.BerserkerCombatStyle;
 import com.elementalregalia.set.thunder.LightningJudgementHandler;
 import com.elementalregalia.set.thunder.StormJarlMechanics;
@@ -50,10 +53,13 @@ public class ElementalRegalia implements ModInitializer {
         CombatStyleRegistry.register(BerserkerCombatStyle.INSTANCE);
         SetTracker.register(WindRoninSet.INSTANCE);
         SetTracker.register(StormJarlSet.INSTANCE);
+        SetTracker.register(EmberRangerSet.INSTANCE);
 
         CombatStyleHandler.init();
         WindRoninMechanics.init();
         StormJarlMechanics.init();
+        EmberRangerMechanics.init();
+        PreyMarkHandler.init();
         CycloneSlashHandler.init();
         LightningJudgementHandler.init();
         RoninSheatheStateBridge.setSheathedPredicate(

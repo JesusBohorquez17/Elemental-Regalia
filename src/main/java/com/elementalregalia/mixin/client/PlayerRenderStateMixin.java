@@ -31,6 +31,21 @@ public class PlayerRenderStateMixin implements PlayerCombatRenderStateAccess {
     @Unique
     private boolean er_isBattoSwing;
 
+    @Unique
+    private boolean er_holdingEmberBow;
+
+    @Unique
+    private float er_bowChargeProgress;
+
+    @Unique
+    private float er_bowRecoilProgress = -1.0f;
+
+    @Unique
+    private int er_bowShotKind;
+
+    @Unique
+    private float er_bowEvadeProgress = -1.0f;
+
     @Override
     public boolean er_isHoldingKatana() {
         return this.er_holdingKatana;
@@ -109,5 +124,55 @@ public class PlayerRenderStateMixin implements PlayerCombatRenderStateAccess {
     @Override
     public void er_setBattoSwing(boolean battoSwing) {
         this.er_isBattoSwing = battoSwing;
+    }
+
+    @Override
+    public boolean er_isHoldingEmberBow() {
+        return this.er_holdingEmberBow;
+    }
+
+    @Override
+    public void er_setHoldingEmberBow(boolean holdingEmberBow) {
+        this.er_holdingEmberBow = holdingEmberBow;
+    }
+
+    @Override
+    public float er_getBowChargeProgress() {
+        return this.er_bowChargeProgress;
+    }
+
+    @Override
+    public void er_setBowChargeProgress(float chargeProgress) {
+        this.er_bowChargeProgress = chargeProgress;
+    }
+
+    @Override
+    public float er_getBowRecoilProgress() {
+        return this.er_bowRecoilProgress;
+    }
+
+    @Override
+    public void er_setBowRecoilProgress(float recoilProgress) {
+        this.er_bowRecoilProgress = recoilProgress;
+    }
+
+    @Override
+    public int er_getBowShotKind() {
+        return this.er_bowShotKind;
+    }
+
+    @Override
+    public void er_setBowShotKind(int shotKind) {
+        this.er_bowShotKind = shotKind;
+    }
+
+    @Override
+    public float er_getBowEvadeProgress() {
+        return this.er_bowEvadeProgress;
+    }
+
+    @Override
+    public void er_setBowEvadeProgress(float evadeProgress) {
+        this.er_bowEvadeProgress = evadeProgress;
     }
 }

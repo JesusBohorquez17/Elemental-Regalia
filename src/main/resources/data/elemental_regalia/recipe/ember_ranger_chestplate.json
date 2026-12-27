@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "G A",
+    "LEL",
+    "LGL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "G": "minecraft:green_wool",
+    "A": "minecraft:arrow",
+    "E": "elemental_regalia:ember_core"
+  },
+  "result": {
+    "id": "elemental_regalia:ember_ranger_chestplate",
+    "count": 1
+  }
+}

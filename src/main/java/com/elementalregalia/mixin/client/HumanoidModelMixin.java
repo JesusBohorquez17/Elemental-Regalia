@@ -55,6 +55,13 @@ public abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
             return;
         }
 
+        if (combat.er_isHoldingEmberBow()) {
+            if (!state.isUsingItem) {
+                elementalRegalia$applyEmberBowPose(state, combat);
+            }
+            return;
+        }
+
         if (combat.er_isHoldingGreataxe()) {
             float axeAttackProgress = combat.er_getAttackProgress();
             if (axeAttackProgress >= 0.0f) {
@@ -98,6 +105,84 @@ public abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
         }
 
         elementalRegalia$applyChudanGuardPose(state);
+    }
+
+    /**
+     * Agile third-person Ember Ranger archer posture strictly driven by extracted
+     * {@link PlayerCombatRenderStateAccess} fields:
+     * - While shooting (Ráfaga de Caza), charging (Rastreo Térmico), or leaping back (Marca de Presa):
+     *   right arm aims the recurve bow forward while the left arm pulls/tracks the bowstring across the chest.
+     * - At rest: subtle athletic bow-ready stance without interfering with natural stride.
+     */
+    @Unique
+    private void elementalRegalia$applyEmberBowPose(T state, PlayerCombatRenderStateAccess combat) {
+        boolean rightMain = state.mainArm == HumanoidArm.RIGHT;
+        ModelPart primaryArm = rightMain ? this.rightArm : this.leftArm;
+        ModelPart supportArm = rightMain ? this.leftArm : this.rightArm;
+        float sideSign = rightMain ? 1.0f : -1.0f;
+        boolean offhandEmpty = rightMain ? state.leftHandItem.isEmpty() : state.rightHandItem.isEmpty();
+
+        float charge = Mth.clamp(combat.er_getBowChargeProgress(), 0.0f, 1.0f);
+        float recoil = combat.er_getBowRecoilProgress();
+        float evade = combat.er_getBowEvadeProgress();
+        boolean activeCombatPose = (charge > 0.01f) || (recoil >= 0.0f) || (evade >= 0.0f);
+
+        float pitchFollow = Mth.clamp(this.head.xRot, -1.15f, 1.15f);
+        float yawFollow = Mth.clamp(this.head.yRot * 0.45f, -0.55f, 0.55f);
+        float crouchOffset = state.isCrouching ? -0.10f : 0.0f;
+        float baseBodyX = state.isCrouching ? 0.5f : 0.0f;
+
+        if (!activeCombatPose) {
+            // Light agile ranger ready stance at rest
+            float blend = 0.52f;
+            primaryArm.xRot = Mth.lerp(blend, primaryArm.xRot, -0.68f + pitchFollow * 0.30f + crouchOffset);
+            primaryArm.yRot = Mth.lerp(blend, primaryArm.yRot, -0.14f * sideSign);
+            primaryArm.zRot = Mth.lerp(blend, primaryArm.zRot, 0.06f * sideSign);
+            if (offhandEmpty) {
+                supportArm.xRot = Mth.lerp(blend, supportArm.xRot, -0.44f + crouchOffset);
+                supportArm.yRot = Mth.lerp(blend, supportArm.yRot, 0.34f * sideSign);
+            }
+            return;
+        }
+
+        // Compute quick-shot recoil kick envelope [0..1]
+        float recoilKick = 0.0f;
+        if (recoil >= 0.0f) {
+            float peak = recoil < 0.28f
+                    ? ClientCombatAnimState.easeOutCubic(recoil / 0.28f)
+                    : (1.0f - ClientCombatAnimState.smoothStep((recoil - 0.28f) / 0.72f));
+            float strength = combat.er_getBowShotKind() > 0 ? 1.35f : 1.0f;
+            recoilKick = peak * strength;
+        }
+
+        // Compute backward evade leap envelope [0..1]
+        float evadeEnv = evade >= 0.0f ? Mth.sin(Mth.clamp(evade, 0.0f, 1.0f) * (float) Math.PI) : 0.0f;
+
+        // Slight sideways archer torso angle + acrobatic lean during evade leap
+        float tension = ClientCombatAnimState.smoothStep(charge);
+        float targetBodyY = (-0.28f - 0.14f * tension - 0.10f * evadeEnv) * sideSign;
+        float targetBodyX = baseBodyX - (0.20f * evadeEnv) + (0.04f * tension);
+        this.body.yRot = targetBodyY;
+        this.body.xRot = targetBodyX;
+        elementalRegalia$syncShoulderPivotsWithBody(state);
+
+        // Subtle high-tension tremor when approaching full thermal charge
+        float tremor = charge > 0.55f
+                ? Mth.sin(state.ageInTicks * 2.8f) * 0.014f * ((charge - 0.55f) / 0.45f)
+                : 0.0f;
+
+        // Primary arm (bow hand) aimed crisply at target with quick upward recoil kick on shot
+        primaryArm.xRot = -1.52f + pitchFollow + crouchOffset - (0.18f * recoilKick) - (0.12f * evadeEnv) + tremor;
+        primaryArm.yRot = (-0.12f * sideSign) + yawFollow;
+        primaryArm.zRot = (0.05f * sideSign) + (0.12f * sideSign * evadeEnv);
+
+        // Support arm (string hand) pulls across chest during draw & snaps back on release
+        if (offhandEmpty) {
+            float stringPullY = Mth.lerp(tension, 0.68f, 0.96f) - (0.26f * recoilKick);
+            supportArm.xRot = -1.46f + pitchFollow + crouchOffset + (0.14f * recoilKick) - (0.08f * evadeEnv) - tremor;
+            supportArm.yRot = (stringPullY * sideSign) + yawFollow;
+            supportArm.zRot = (-0.08f * sideSign) - (0.10f * sideSign * recoilKick);
+        }
     }
 
     /**

@@ -103,6 +103,36 @@ public final class ModArmorMaterials {
             REPAIRS_STORM_JARL_ARMOR
     );
 
+    public static final TagKey<Item> REPAIRS_EMBER_RANGER_ARMOR =
+            TagKey.create(Registries.ITEM, ElementalRegalia.id("repairs_ember_ranger_armor"));
+
+    public static final ResourceKey<EquipmentAsset> EMBER_RANGER_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, ElementalRegalia.id("ember_ranger"));
+
+    /**
+     * Atuendo del Montaraz de la Brasa:
+     * - Base durability: 33 (Helmet 363, Chestplate 528, Leggings 495, Boots 429)
+     * - Total defense: 16 (3 + 6 + 5 + 2)
+     * - Toughness: 1.0 per piece (4.0 total)
+     * - Knockback resistance: 0.0
+     * - Enchantability: 15
+     */
+    public static final ArmorMaterial EMBER_RANGER = new ArmorMaterial(
+            33,
+            Map.of(
+                    ArmorType.HELMET, 3,
+                    ArmorType.CHESTPLATE, 6,
+                    ArmorType.LEGGINGS, 5,
+                    ArmorType.BOOTS, 2
+            ),
+            15,
+            SoundEvents.ARMOR_EQUIP_LEATHER,
+            1.0F,
+            0.0F,
+            REPAIRS_EMBER_RANGER_ARMOR,
+            EMBER_RANGER_ASSET
+    );
+
     private ModArmorMaterials() {
     }
 

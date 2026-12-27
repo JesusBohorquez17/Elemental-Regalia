@@ -1,5 +1,6 @@
 package com.elementalregalia.mixin.client;
 
+import com.elementalregalia.client.state.EmberBowRenderContext;
 import com.elementalregalia.client.state.PlayerCombatRenderStateAccess;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -13,9 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Third-person katana visibility control: hides Typhoon Whisper in the main hand
- * when {@code er_holdingKatana && er_isSheathed && er_attackProgress < 0} on the extracted
- * {@code PlayerRenderState}, synchronizing seamlessly with {@code katana_hilt_in_saya}.
+ * Third-person held-item visibility and render-state context bridge:
+ * - Hides Typhoon Whisper in the main hand when sheathed inside {@code katana_saya}.
+ * - Pushes {@code ArmedEntityRenderState} into {@link EmberBowRenderContext} while rendering the main-hand
+ *   item so GeckoLib's {@code EmberRecurveBowItem} draw controller reads strictly from extracted 1.21.4 render state.
  */
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin<S extends ArmedEntityRenderState> {
@@ -39,6 +41,28 @@ public abstract class ItemInHandLayerMixin<S extends ArmedEntityRenderState> {
                 && combat.er_isSheathed()
                 && combat.er_getAttackProgress() < 0.0f) {
             ci.cancel();
+            return;
+        }
+        if (arm == renderState.mainArm) {
+            EmberBowRenderContext.push(renderState);
+        }
+    }
+
+    @Inject(
+            method = "renderArmWithItem(Lnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;Lnet/minecraft/client/renderer/item/ItemStackRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At("RETURN")
+    )
+    private void elementalRegalia$popEmberBowContext(
+            S renderState,
+            ItemStackRenderState itemState,
+            HumanoidArm arm,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            CallbackInfo ci
+    ) {
+        if (arm == renderState.mainArm) {
+            EmberBowRenderContext.pop();
         }
     }
 }

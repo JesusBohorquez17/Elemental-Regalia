@@ -1,8 +1,10 @@
 package com.elementalregalia.mixin.client;
 
+import com.elementalregalia.client.EmberRangerClientHandler;
 import com.elementalregalia.client.state.ClientCombatAnimState;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModItems;
+import com.elementalregalia.set.ember.EmberRangerPlayerData;
 import com.elementalregalia.set.wind.RoninPlayerData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -104,6 +106,18 @@ public abstract class ItemInHandRendererMixin {
             MultiBufferSource buffer,
             int combinedLight
     ) {
+        if (hand == InteractionHand.MAIN_HAND && stack.is(ModItems.EMBER_RECURVE_BOW)) {
+            elementalRegalia$applyProceduralEmberBowFirstPersonPose(
+                    player,
+                    partialTicks,
+                    poseStack,
+                    arm,
+                    (float) armSign,
+                    equippedProgress * GUARD_EQUIP_DIP_SCALE
+            );
+            return;
+        }
+
         if (hand == InteractionHand.MAIN_HAND && stack.is(ModItems.THUNDERFANG_AXE)) {
             float settledGuardEquip = equippedProgress * GUARD_EQUIP_DIP_SCALE;
             ClientCombatAnimState.Snapshot axeSnap = ClientCombatAnimState.sampleGreataxe(player.getUUID(), partialTicks);
@@ -152,6 +166,90 @@ public abstract class ItemInHandRendererMixin {
                 snap.progress(),
                 snap.isBatto()
         );
+    }
+
+    /**
+     * Procedural first-person animations for {@code ember_recurve_bow}:
+     * - Crisp, rapid kickback recoil on each Ráfaga de Caza shot (heavier on finisher / Thermal release).
+     * - Progressive thermal draw tension + subtle escalating vibration while holding Left Click.
+     * - Brief dynamic athletic cant/tilt during the backward evasive leap of Marca de Presa.
+     */
+    @Unique
+    private void elementalRegalia$applyProceduralEmberBowFirstPersonPose(
+            AbstractClientPlayer player,
+            float partialTicks,
+            PoseStack poseStack,
+            HumanoidArm arm,
+            float side,
+            float settledGuardEquip
+    ) {
+        float charge = EmberRangerClientHandler.sampleBowCharge(player, partialTicks);
+        EmberRangerClientHandler.BowRecoilSnapshot recoilSnap =
+                EmberRangerClientHandler.sampleBowRecoil(player.getUUID(), partialTicks);
+        float evade = EmberRangerClientHandler.sampleBowEvade(player.getUUID(), partialTicks);
+
+        float tx = 0.0f;
+        float ty = 0.0f;
+        float tz = 0.0f;
+        float rotX = 0.0f;
+        float rotY = 0.0f;
+        float rotZ = 0.0f;
+
+        // 1. Progressive thermal draw tension + subtle tremor approaching 1.5s full charge
+        if (charge > 0.001f) {
+            float tension = ClientCombatAnimState.smoothStep(charge);
+            tx += -0.14f * side * tension;
+            ty += 0.045f * tension;
+            tz += 0.11f * tension;
+            rotZ += 14.0f * side * tension;
+            rotY += -8.0f * side * tension;
+            rotX += 4.5f * tension;
+
+            if (charge > 0.35f) {
+                float vibWeight = (charge - 0.35f) / 0.65f;
+                float time = player.tickCount + partialTicks;
+                float vibAmp = (charge >= 0.99f ? 0.0055f : 0.0032f) * vibWeight;
+                tx += Mth.sin(time * 3.6f) * vibAmp * side;
+                ty += Mth.cos(time * 4.3f) * vibAmp;
+            }
+        }
+
+        // 2. Crisp dry recoil kick on each quick/finisher/thermal shot (smooth 6-tick recovery)
+        if (recoilSnap != null) {
+            float t = recoilSnap.progress();
+            float kick = t < 0.24f
+                    ? ClientCombatAnimState.easeOutCubic(t / 0.24f)
+                    : (1.0f - ClientCombatAnimState.smoothStep((t - 0.24f) / 0.76f));
+            float mult = switch (recoilSnap.shotKind()) {
+                case EmberRangerPlayerData.SHOT_KIND_THERMAL -> 1.48f;
+                case EmberRangerPlayerData.SHOT_KIND_FINISHER -> 1.28f;
+                default -> 1.0f;
+            };
+            tx += 0.025f * side * kick * mult;
+            tz += 0.20f * kick * mult;
+            ty += 0.045f * kick * mult;
+            rotX += 18.5f * kick * mult;
+            rotZ += -7.5f * side * kick * mult;
+        }
+
+        // 3. Brief dynamic cant/tilt during Marca de Presa backward evasive leap
+        if (evade >= 0.0f) {
+            float env = evade < 0.24f
+                    ? ClientCombatAnimState.easeOutCubic(evade / 0.24f)
+                    : (1.0f - ClientCombatAnimState.smoothStep((evade - 0.24f) / 0.76f));
+            tx += -0.06f * side * env;
+            ty += -0.065f * env;
+            tz += 0.14f * env;
+            rotZ += -21.0f * side * env;
+            rotY += 10.0f * side * env;
+            rotX += 13.0f * env;
+        }
+
+        this.applyItemArmTransform(poseStack, arm, settledGuardEquip);
+        poseStack.translate(tx, ty, tz);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
+        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
     }
 
     /**

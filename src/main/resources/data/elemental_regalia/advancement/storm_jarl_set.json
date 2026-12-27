@@ -1,0 +1,32 @@
+{
+  "parent": "elemental_regalia:root",
+  "display": {
+    "icon": {
+      "id": "elemental_regalia:thunderfang_axe"
+    },
+    "title": {
+      "translate": "advancement.elemental_regalia.storm_jarl_set.title"
+    },
+    "description": {
+      "translate": "advancement.elemental_regalia.storm_jarl_set.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_storm_jarl_set": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "elemental_regalia:storm_jarl_helmet" },
+          { "items": "elemental_regalia:storm_jarl_chestplate" },
+          { "items": "elemental_regalia:storm_jarl_leggings" },
+          { "items": "elemental_regalia:storm_jarl_boots" },
+          { "items": "elemental_regalia:thunderfang_axe" }
+        ]
+      }
+    }
+  }
+}

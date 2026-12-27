@@ -6,6 +6,7 @@ import com.elementalregalia.entity.vfx.CycloneVortexEntity;
 import com.elementalregalia.entity.vfx.ThunderCleaveArcEntity;
 import com.elementalregalia.entity.vfx.ThunderShockwaveEntity;
 import com.elementalregalia.entity.vfx.WindSlashArcEntity;
+import com.elementalregalia.set.ember.EmberArrowEntity;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -64,6 +65,14 @@ public final class ModEntities {
                     .sized(1.5F, 2.5F)
                     .noSummon()
                     .fireImmune()
+                    .clientTrackingRange(6)
+                    .updateInterval(1)
+    );
+
+    public static final EntityType<EmberArrowEntity> EMBER_ARROW = register(
+            "ember_arrow",
+            EntityType.Builder.<EmberArrowEntity>of(EmberArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
                     .clientTrackingRange(6)
                     .updateInterval(1)
     );

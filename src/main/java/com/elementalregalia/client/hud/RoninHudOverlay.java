@@ -1,14 +1,18 @@
 package com.elementalregalia.client.hud;
 
+import com.elementalregalia.client.EmberRangerClientHandler;
 import com.elementalregalia.client.state.ClientCombatAnimState;
 import com.elementalregalia.config.ModConfig;
 import com.elementalregalia.core.set.SetTracker;
 import com.elementalregalia.registry.ModAttachments;
 import com.elementalregalia.registry.ModItems;
+import com.elementalregalia.set.ember.EmberRangerPlayerData;
+import com.elementalregalia.set.ember.EmberRangerSet;
 import com.elementalregalia.set.thunder.StormJarlPlayerData;
 import com.elementalregalia.set.thunder.StormJarlSet;
 import com.elementalregalia.set.wind.RoninPlayerData;
 import com.elementalregalia.set.wind.WindRoninSet;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -31,6 +35,7 @@ public final class RoninHudOverlay {
     private static final int MAX_CHARGES = RoninPlayerData.MAX_GUST_CHARGES;
     private static final int RONIN_COMBO_STEPS = 4;
     private static final int JARL_COMBO_STEPS = 3;
+    private static final int RANGER_COMBO_STEPS = 5;
 
     // --- Wind Ronin palette (ARGB) ---
     private static final int COLOR_CYAN = 0xFF5EF2FF;
@@ -53,9 +58,20 @@ public final class RoninHudOverlay {
     private static final int JARL_SPARK_BLUE = 0xFF7CE8FF;
     private static final int JARL_PIP_INACTIVE = 0x88242C36;
 
+    // --- Ember Ranger Moss / Bronze / Ember palette (ARGB) ---
+    private static final int EMBER_MOSS_BG = 0xDD1A2419;
+    private static final int EMBER_MOSS_PLATE = 0x77131B12;
+    private static final int EMBER_MOSS_EMPTY = 0xAA223020;
+    private static final int EMBER_BRONZE_BORDER = 0xDD9C7244;
+    private static final int EMBER_BRONZE_BRIGHT = 0xFFC49252;
+    private static final int EMBER_ORANGE = 0xFFFF6B1A;
+    private static final int EMBER_AMBER = 0xFFFFB830;
+    private static final int EMBER_HOT_CORE = 0xFFFFF0CC;
+
     private static final Component BATTO_LABEL = Component.translatable("hud.elemental_regalia.batto");
     private static final Component THUNDER_COUNTER_LABEL = Component.translatable("hud.elemental_regalia.thunder_counter");
     private static final Component JUDGEMENT_READY_LABEL = Component.translatable("hud.elemental_regalia.judgement_ready");
+    private static final Component PREY_MARK_READY_LABEL = Component.translatable("hud.elemental_regalia.prey_mark_ready");
 
     private RoninHudOverlay() {
     }
@@ -75,6 +91,8 @@ public final class RoninHudOverlay {
             return;
         }
 
+        boolean hasEmberSet = SetTracker.isWearingSet(player, EmberRangerSet.ID);
+        boolean holdingBow = player.getMainHandItem().is(ModItems.EMBER_RECURVE_BOW);
         boolean hasStormSet = SetTracker.isWearingSet(player, StormJarlSet.ID);
         boolean holdingAxe = player.getMainHandItem().is(ModItems.THUNDERFANG_AXE);
         boolean hasRoninSet = SetTracker.isWearingSet(player, WindRoninSet.ID);
@@ -89,7 +107,13 @@ public final class RoninHudOverlay {
         boolean hasSurvivalBars = client.gameMode != null && client.gameMode.canHurtPlayer();
         int baseY = hasSurvivalBars ? (screenHeight - 60) : (screenHeight - 36);
 
-        // Adaptive theme switch: prioritize full Storm Jarl set (or holding Thunderfang without full Ronin set)
+        // Adaptive theme switch: Ember Ranger -> Storm Jarl -> Wind Ronin
+        if (hasEmberSet || (!hasStormSet && !hasRoninSet && holdingBow)) {
+            renderEmberRangerHud(graphics, client.font, player, hasEmberSet, holdingBow, centerX, baseY, timeTicks, partialTick);
+            restoreHudRenderState(graphics);
+            return;
+        }
+
         if (hasStormSet || (!hasRoninSet && holdingAxe)) {
             renderStormJarlHud(graphics, client.font, player, hasStormSet, holdingAxe, centerX, baseY, timeTicks, partialTick);
             return;
@@ -97,6 +121,242 @@ public final class RoninHudOverlay {
 
         if (hasRoninSet || holdingKatana) {
             renderWindRoninHud(graphics, client.font, player, holdingKatana, centerX, baseY, timeTicks);
+        }
+    }
+
+    // =========================================================================
+    // SET 3: EMBER RANGER HUD (Dark Moss, Bronze & Incandescent Ember Orange)
+    // =========================================================================
+
+    private static void renderEmberRangerHud(
+            GuiGraphics graphics,
+            Font font,
+            LocalPlayer player,
+            boolean hasFullSet,
+            boolean holdingBow,
+            int centerX,
+            int baseY,
+            float timeTicks,
+            float partialTick
+    ) {
+        EmberRangerPlayerData data = ModAttachments.getEmberData(player);
+        int comboCount = Mth.clamp(data.getShotComboIndex(), 0, RANGER_COMBO_STEPS);
+        int ignitedTicks = Mth.clamp(data.getIgnitedTipsTicks(), 0, EmberRangerPlayerData.MAX_IGNITED_TIPS_TICKS);
+        boolean ignitedActive = ignitedTicks > 0;
+        float chargeProgress = holdingBow ? EmberRangerClientHandler.sampleBowCharge(player, partialTick) : 0.0F;
+
+        int pipRadius = 3;
+        int pipSpacing = 11;
+        int totalSpan = (RANGER_COMBO_STEPS - 1) * pipSpacing;
+        int firstCenterX = centerX - (totalSpan / 2);
+        int pipCenterY = baseY + pipRadius;
+
+        // Dark forest moss & bronze backing plate behind the 5 arrowheads
+        int plateLeft = firstCenterX - pipRadius - 4;
+        int plateRight = firstCenterX + totalSpan + pipRadius + 5;
+        int plateTop = pipCenterY - pipRadius - 2;
+        int plateBottom = pipCenterY + pipRadius + 3;
+        graphics.fill(plateLeft, plateTop, plateRight, plateBottom, EMBER_MOSS_PLATE);
+        drawRectBorder(graphics, plateLeft, plateTop, plateRight - plateLeft, plateBottom - plateTop, 0x886E5030);
+
+        float ignitePulse = ignitedActive ? (0.5F + 0.5F * Mth.sin(timeTicks * 0.34F)) : 0.0F;
+
+        // 1. Five Ráfaga de Caza arrowheads (0..5); all blaze ember orange when Puntas Encendidas is active
+        for (int i = 0; i < RANGER_COMBO_STEPS; i++) {
+            int cx = firstCenterX + i * pipSpacing;
+            boolean filled = ignitedActive || (i < comboCount);
+            boolean isFinisherSlot = (i == RANGER_COMBO_STEPS - 1);
+            drawRangerArrowhead(graphics, cx, pipCenterY, filled, ignitedActive, isFinisherSlot && comboCount == 4, ignitePulse, timeTicks);
+        }
+
+        // 2. Puntas Encendidas 6s duration bar directly below the 5 arrowheads
+        if (ignitedActive) {
+            float ignitedFrac = Mth.clamp((float) ignitedTicks / EmberRangerPlayerData.MAX_IGNITED_TIPS_TICKS, 0.0F, 1.0F);
+            int barW = 54;
+            int barH = 3;
+            int barX = centerX - (barW / 2);
+            int barY = plateBottom + 2;
+            graphics.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, EMBER_MOSS_BG);
+            drawRectBorder(graphics, barX - 1, barY - 1, barW + 2, barH + 2, EMBER_BRONZE_BORDER);
+            int fillW = Mth.ceil(barW * ignitedFrac);
+            if (fillW > 0) {
+                int barColor = lerpArgb(EMBER_ORANGE, EMBER_AMBER, 0.35F + 0.55F * ignitePulse);
+                graphics.fill(barX, barY, barX + fillW, barY + barH, barColor);
+                graphics.fill(barX, barY, barX + fillW, barY + 1, lerpArgb(EMBER_AMBER, EMBER_HOT_CORE, 0.50F * ignitePulse));
+            }
+        }
+
+        // 3. Compact Thermal Charge arc/bar (0..1.5s) above the 5 arrowheads while holding Left Click
+        if (chargeProgress > 0.005F) {
+            drawThermalChargeArcBar(graphics, centerX, plateTop - 6, chargeProgress, timeTicks);
+        }
+
+        // 4. Marca de Presa ready / 10s cooldown indicator to the left of the 5 arrowheads
+        int cdTicks = Math.max(0, data.getAbilityCooldownTicks());
+        int cdMaxTicks = Math.max(1, data.getAbilityCooldownMaxTicks());
+        if (hasFullSet || cdTicks > 0) {
+            int badgeRightX = plateLeft - 4;
+            drawPreyMarkStatusBadge(graphics, font, badgeRightX, pipCenterY, hasFullSet && holdingBow, cdTicks, cdMaxTicks, timeTicks);
+        }
+    }
+
+    private static void restoreHudRenderState(GuiGraphics graphics) {
+        graphics.flush();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+    }
+
+    private static void drawRangerArrowhead(
+            GuiGraphics graphics,
+            int cx,
+            int cy,
+            boolean filled,
+            boolean ignitedActive,
+            boolean finisherNext,
+            float ignitePulse,
+            float timeTicks
+    ) {
+        int borderColor;
+        int fillColor;
+        int coreColor;
+
+        if (!filled) {
+            float hintPulse = finisherNext ? (0.4F + 0.6F * (0.5F + 0.5F * Mth.sin(timeTicks * 0.35F))) : 0.0F;
+            borderColor = finisherNext ? lerpArgb(EMBER_BRONZE_BORDER, EMBER_ORANGE, hintPulse) : EMBER_BRONZE_BORDER;
+            fillColor = EMBER_MOSS_EMPTY;
+            coreColor = 0x55394A35;
+        } else if (ignitedActive) {
+            borderColor = lerpArgb(EMBER_ORANGE, EMBER_HOT_CORE, 0.35F + 0.55F * ignitePulse);
+            fillColor = lerpArgb(EMBER_ORANGE, EMBER_AMBER, 0.45F + 0.50F * ignitePulse);
+            coreColor = EMBER_HOT_CORE;
+        } else {
+            borderColor = EMBER_BRONZE_BRIGHT;
+            fillColor = EMBER_ORANGE;
+            coreColor = EMBER_HOT_CORE;
+        }
+
+        // Crisp upward-pointing arrowhead/diamond shape (7x7)
+        graphics.fill(cx, cy - 3, cx + 1, cy - 2, borderColor);
+        graphics.fill(cx - 1, cy - 2, cx + 2, cy - 1, borderColor);
+        graphics.fill(cx - 2, cy - 1, cx + 3, cy, borderColor);
+        graphics.fill(cx - 3, cy, cx + 4, cy + 1, borderColor);
+        graphics.fill(cx - 2, cy + 1, cx + 3, cy + 2, borderColor);
+        graphics.fill(cx - 2, cy + 2, cx, cy + 3, borderColor);
+        graphics.fill(cx + 1, cy + 2, cx + 3, cy + 3, borderColor);
+
+        // Inner arrowhead body
+        graphics.fill(cx, cy - 2, cx + 1, cy - 1, fillColor);
+        graphics.fill(cx - 1, cy - 1, cx + 2, cy, fillColor);
+        graphics.fill(cx - 2, cy, cx + 3, cy + 1, fillColor);
+        graphics.fill(cx - 1, cy + 1, cx + 2, cy + 2, fillColor);
+
+        // Incandescent ember core pixel
+        graphics.fill(cx, cy - 1, cx + 1, cy + 1, coreColor);
+    }
+
+    private static void drawThermalChargeArcBar(
+            GuiGraphics graphics,
+            int centerX,
+            int y,
+            float chargeProgress,
+            float timeTicks
+    ) {
+        int barW = 48;
+        int barH = 3;
+        int leftX = centerX - (barW / 2);
+        boolean fullCharge = chargeProgress >= 0.99F;
+        float readyPulse = fullCharge ? (0.5F + 0.5F * Mth.sin(timeTicks * 0.45F)) : 0.0F;
+
+        int frameColor = fullCharge
+                ? lerpArgb(EMBER_AMBER, EMBER_HOT_CORE, 0.45F + 0.55F * readyPulse)
+                : EMBER_BRONZE_BORDER;
+
+        // Compact tapered bow-arc backing + bronze caps
+        graphics.fill(leftX - 1, y - 1, leftX + barW + 1, y + barH + 1, EMBER_MOSS_BG);
+        drawRectBorder(graphics, leftX - 1, y - 1, barW + 2, barH + 2, frameColor);
+        // Subtle bow-tip end notches to evoke a compact recurve arc
+        graphics.fill(leftX - 2, y, leftX - 1, y + barH, frameColor);
+        graphics.fill(leftX + barW + 1, y, leftX + barW + 2, y + barH, frameColor);
+
+        int filledW = Mth.clamp(Mth.ceil(barW * chargeProgress), 1, barW);
+        int fillColor = fullCharge
+                ? lerpArgb(EMBER_AMBER, EMBER_HOT_CORE, 0.35F + 0.55F * readyPulse)
+                : lerpArgb(EMBER_ORANGE, EMBER_AMBER, chargeProgress);
+        graphics.fill(leftX, y, leftX + filledW, y + barH, fillColor);
+        if (filledW > 2) {
+            graphics.fill(leftX, y, leftX + filledW, y + 1, lerpArgb(EMBER_AMBER, EMBER_HOT_CORE, fullCharge ? 0.85F : 0.35F));
+        }
+    }
+
+    private static void drawPreyMarkStatusBadge(
+            GuiGraphics graphics,
+            Font font,
+            int rightX,
+            int centerY,
+            boolean synergyActive,
+            int cdTicks,
+            int cdMaxTicks,
+            float timeTicks
+    ) {
+        boolean onCooldown = cdTicks > 0;
+        float pulse = (!onCooldown && synergyActive) ? (0.5F + 0.5F * Mth.sin(timeTicks * 0.24F)) : 0.0F;
+
+        Component label = onCooldown
+                ? Component.literal(String.format(Locale.ROOT, "%.1fs", Math.max(0.1F, cdTicks / 20.0F)))
+                : PREY_MARK_READY_LABEL;
+
+        float scale = 0.72F;
+        int scaledTextW = Mth.ceil(font.width(label) * scale);
+        int iconWidth = 7;
+        int badgeWidth = iconWidth + scaledTextW + 7;
+        int badgeHeight = 11;
+        int leftX = rightX - badgeWidth;
+        int topY = centerY - (badgeHeight / 2);
+
+        int borderColor = onCooldown
+                ? EMBER_BRONZE_BORDER
+                : (synergyActive ? lerpArgb(EMBER_ORANGE, EMBER_AMBER, 0.35F + 0.65F * pulse) : EMBER_BRONZE_BORDER);
+        int textColor = onCooldown
+                ? 0xFFB8BFA8
+                : (synergyActive ? lerpArgb(EMBER_AMBER, EMBER_HOT_CORE, pulse * 0.65F) : 0xFF8C9A82);
+        int sigilColor = onCooldown
+                ? 0xFF7B6B54
+                : (synergyActive ? lerpArgb(EMBER_ORANGE, EMBER_HOT_CORE, 0.30F + 0.60F * pulse) : 0xFF7C8A74);
+
+        // Dark moss background + bronze/ember 1px border
+        graphics.fill(leftX, topY, leftX + badgeWidth, topY + badgeHeight, EMBER_MOSS_BG);
+        drawRectBorder(graphics, leftX, topY, badgeWidth, badgeHeight, borderColor);
+
+        // Crisp 5x5 Prey Mark runic diamond reticle icon
+        int icx = leftX + 5;
+        int icy = topY + 5;
+        graphics.fill(icx, icy - 2, icx + 1, icy - 1, sigilColor);
+        graphics.fill(icx, icy + 2, icx + 1, icy + 3, sigilColor);
+        graphics.fill(icx - 2, icy, icx - 1, icy + 1, sigilColor);
+        graphics.fill(icx + 2, icy, icx + 3, icy + 1, sigilColor);
+        graphics.fill(icx - 1, icy - 1, icx, icy, sigilColor);
+        graphics.fill(icx + 1, icy - 1, icx + 2, icy, sigilColor);
+        graphics.fill(icx - 1, icy + 1, icx, icy + 2, sigilColor);
+        graphics.fill(icx + 1, icy + 1, icx + 2, icy + 2, sigilColor);
+        graphics.fill(icx, icy, icx + 1, icy + 1, onCooldown ? 0xFF9C7244 : EMBER_HOT_CORE);
+
+        // Label text
+        graphics.pose().pushPose();
+        graphics.pose().translate(leftX + iconWidth + 4.0F, topY + 2.5F, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(font, label, 0, 0, textColor, false);
+        graphics.pose().popPose();
+
+        // Bottom cooldown recharge bar
+        if (onCooldown) {
+            float readyFrac = 1.0F - Mth.clamp((float) cdTicks / Math.max(1, cdMaxTicks), 0.0F, 1.0F);
+            int barInnerW = badgeWidth - 2;
+            int filledW = Mth.floor(barInnerW * readyFrac);
+            graphics.fill(leftX + 1, topY + badgeHeight - 2, leftX + 1 + barInnerW, topY + badgeHeight - 1, EMBER_MOSS_EMPTY);
+            if (filledW > 0) {
+                graphics.fill(leftX + 1, topY + badgeHeight - 2, leftX + 1 + filledW, topY + badgeHeight - 1, EMBER_ORANGE);
+            }
         }
     }
 

@@ -2,6 +2,7 @@ package com.elementalregalia.registry;
 
 import com.elementalregalia.ElementalRegalia;
 import com.elementalregalia.config.ModConfig;
+import com.elementalregalia.set.ember.PreyMarkHandler;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -20,6 +21,12 @@ public final class ModEffects {
             BuiltInRegistries.MOB_EFFECT,
             ElementalRegalia.id("electrified"),
             new ElectrifiedMobEffect()
+    );
+
+    public static final Holder<MobEffect> PREY_MARK = Registry.registerForHolder(
+            BuiltInRegistries.MOB_EFFECT,
+            ElementalRegalia.id("prey_mark"),
+            new PreyMarkMobEffect()
     );
 
     private ModEffects() {
@@ -44,6 +51,7 @@ public final class ModEffects {
 
         @Override
         public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+            PreyMarkHandler.ensureMarkSynced(level, entity);
             float density = Math.max(0.0F, ModConfig.get().particleDensity);
             if (density <= 0.0F) {
                 return true;
@@ -60,6 +68,38 @@ public final class ModEffects {
             if ((entity.tickCount & 4) == 0) {
                 level.sendParticles(BLUE_SPARK_DUST, cx, cy, cz, 1, spreadX, spreadY, spreadX, 0.02);
             }
+            return true;
+        }
+    }
+
+    private static final class PreyMarkMobEffect extends MobEffect {
+        private static final DustParticleOptions EMBER_DUST = new DustParticleOptions(0xFF6B1A, 0.85F);
+
+        private PreyMarkMobEffect() {
+            super(MobEffectCategory.HARMFUL, 0xFF6B1A);
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            return duration % 5 == 0;
+        }
+
+        @Override
+        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+            PreyMarkHandler.ensureMarkSynced(level, entity);
+            float density = Math.max(0.0F, ModConfig.get().particleDensity);
+            if (density <= 0.0F) {
+                return true;
+            }
+            double cx = entity.getX();
+            double cy = entity.getY() + entity.getBbHeight() * 0.65;
+            double cz = entity.getZ();
+            double spreadX = Math.max(0.25, entity.getBbWidth() * 0.40);
+            double spreadY = Math.max(0.20, entity.getBbHeight() * 0.30);
+
+            int emberCount = Math.max(1, Math.round(2 * density));
+            level.sendParticles(EMBER_DUST, cx, cy, cz, emberCount, spreadX, spreadY, spreadX, 0.02);
+            level.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 1, spreadX, spreadY, spreadX, 0.01);
             return true;
         }
     }

@@ -37,4 +37,24 @@ public interface PlayerCombatRenderStateAccess {
     boolean er_isBattoSwing();
 
     void er_setBattoSwing(boolean battoSwing);
+
+    boolean er_isHoldingEmberBow();
+
+    void er_setHoldingEmberBow(boolean holdingEmberBow);
+
+    float er_getBowChargeProgress();
+
+    void er_setBowChargeProgress(float chargeProgress);
+
+    float er_getBowRecoilProgress();
+
+    void er_setBowRecoilProgress(float recoilProgress);
+
+    int er_getBowShotKind();
+
+    void er_setBowShotKind(int shotKind);
+
+    float er_getBowEvadeProgress();
+
+    void er_setBowEvadeProgress(float evadeProgress);
 }

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "elemental_regalia:ember_ranger"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "elemental_regalia:ember_ranger"
+      }
+    ]
+  }
+}

@@ -13,14 +13,22 @@
   "item.elemental_regalia.storm_jarl_boots": "Botas Pesadas de Piel y Acero",
   "item.elemental_regalia.thunderfang_axe": "Colmillo de Trueno",
   "item.elemental_regalia.storm_core": "Núcleo de Tormenta",
+  "item.elemental_regalia.ember_ranger_helmet": "Capucha de Montaraz de la Brasa",
+  "item.elemental_regalia.ember_ranger_chestplate": "Abrigo de Cazador y Carcaj",
+  "item.elemental_regalia.ember_ranger_leggings": "Pantalones de Rastreador",
+  "item.elemental_regalia.ember_ranger_boots": "Botas Altas de Explorador",
+  "item.elemental_regalia.ember_recurve_bow": "Arco Recurvo Colmillo de Ascua",
+  "item.elemental_regalia.ember_core": "Núcleo de Brasa",
 
   "effect.elemental_regalia.electrified": "Electrificado",
+  "effect.elemental_regalia.prey_mark": "Marca de Presa",
 
   "entity.elemental_regalia.wind_slash_arc": "Arco de Corte de Viento",
   "entity.elemental_regalia.cyclone_vortex": "Vórtice de Ciclón",
   "entity.elemental_regalia.thunder_cleave_arc": "Arco de Hacha Eléctrico",
   "entity.elemental_regalia.chain_lightning_arc": "Rayo en Cadena",
   "entity.elemental_regalia.thunder_shockwave": "Onda de Choque del Relámpago",
+  "entity.elemental_regalia.ember_arrow": "Flecha de Brasa",
 
   "config.elemental_regalia.title": "Configuración de Elemental Regalia",
   "config.elemental_regalia.category.combat": "Combate y Sets",
@@ -28,6 +36,7 @@
   "config.elemental_regalia.group.iaijutsu": "Estilo Iaijutsu / Battōjutsu",
   "config.elemental_regalia.group.wind_ronin": "Set Ronin del Vendaval",
   "config.elemental_regalia.group.storm_jarl": "Set Jarl de la Tormenta",
+  "config.elemental_regalia.group.ember_ranger": "Set Montaraz de la Brasa",
 
   "config.elemental_regalia.combo_window_ticks": "Ventana de combo (ticks)",
   "config.elemental_regalia.combo_window_ticks.desc": "Tiempo en ticks para encadenar el siguiente golpe antes de reiniciar el combo (20 ticks = 1s).",
@@ -57,8 +66,24 @@
   "config.elemental_regalia.judgement_bolt_damage.desc": "Daño eléctrico infligido por cada rayo invocado al consumir cargas de Sobrecarga Estática.",
   "config.elemental_regalia.electrified_execute_bonus": "Bono de Remate Berserker (Electrificado)",
   "config.elemental_regalia.electrified_execute_bonus.desc": "Daño extra contra enemigos Electrificados con Colmillo de Trueno (0.30 = +30%).",
+  "config.elemental_regalia.prey_mark_cooldown_ticks": "Enfriamiento de Marca de Presa (ticks)",
+  "config.elemental_regalia.prey_mark_cooldown_ticks.desc": "Tiempo de recarga de la habilidad activa Marca de Presa (200 ticks = 10s).",
+  "config.elemental_regalia.prey_mark_duration_ticks": "Duración de Marca de Presa (ticks)",
+  "config.elemental_regalia.prey_mark_duration_ticks.desc": "Duración del estado Marca de Presa aplicado por la flecha de señalización (160 ticks = 8s).",
+  "config.elemental_regalia.prey_mark_detonation_damage": "Daño de detonación de Marca de Presa",
+  "config.elemental_regalia.prey_mark_detonation_damage.desc": "Daño de fuego en área (radio 3.0) al golpear con flechas a un enemigo marcado.",
 
   "hud.elemental_regalia.batto": "Battō",
   "hud.elemental_regalia.thunder_counter": "Trueno",
-  "hud.elemental_regalia.judgement_ready": "Listo"
+  "hud.elemental_regalia.judgement_ready": "Listo",
+  "hud.elemental_regalia.prey_mark_ready": "Listo",
+
+  "advancement.elemental_regalia.root.title": "Elemental Regalia",
+  "advancement.elemental_regalia.root.description": "Forja tu primer núcleo elemental para despertar antiguos estilos de combate.",
+  "advancement.elemental_regalia.wind_ronin_set.title": "Ronin del Vendaval",
+  "advancement.elemental_regalia.wind_ronin_set.description": "Crea el set completo del Ronin del Vendaval junto con la katana Susurro de Tifón.",
+  "advancement.elemental_regalia.storm_jarl_set.title": "Jarl de la Tormenta",
+  "advancement.elemental_regalia.storm_jarl_set.description": "Crea el set completo del Jarl de la Tormenta junto con el hacha Colmillo de Trueno.",
+  "advancement.elemental_regalia.ember_ranger_set.title": "Montaraz de la Brasa",
+  "advancement.elemental_regalia.ember_ranger_set.description": "Crea el set completo del Montaraz de la Brasa junto con el arco Colmillo de Ascua."
 }
